@@ -1,36 +1,26 @@
 import { StoredAccount } from "@/types/pharminvin";
 
-export const USERS_STORAGE_KEY = "pharminvin_users_registry_v2";
+export const USERS_STORAGE_KEY = "pharminvin_ops_registry_v4";
 
 export const DEFAULT_ACCOUNTS: StoredAccount[] = [
   {
-    id: "demo-admin-01",
-    email: "dr.sharma@pharminvin.ai",
+    id: "ops-owner-01",
+    email: "owner@pharminvin.ai",
     password: "Pharminvin@2026",
-    fullName: "Dr. Rohan Sharma, PharmD",
-    role: "admin",
-    facility: "Pharminvin Command Hub — Navi Mumbai",
-    licenseId: "PHARM-MH-2026-001",
+    fullName: "Rohan Sharma, PharmD",
+    role: "owner",
+    facility: "Pharminvin Flagship Hub — Navi Mumbai",
+    licenseId: "DL-MH-MZ1-2026-441",
     createdAt: "2026-01-01T00:00:00.000Z",
   },
   {
-    id: "demo-doctor-01",
-    email: "dr.kulkarni@pharminvin.ai",
-    password: "Doctor@2026",
-    fullName: "Dr. Meera Kulkarni, MD",
-    role: "doctor",
-    facility: "Apollo Precision Care, Navi Mumbai",
-    licenseId: "MCI-MH-48291",
-    createdAt: "2026-01-01T00:00:00.000Z",
-  },
-  {
-    id: "demo-patient-01",
-    email: "aarav.deshmukh@patient.in",
-    password: "Patient@2026",
-    fullName: "Aarav Deshmukh",
-    role: "patient",
-    facility: "Patient Digital Care Portal",
-    age: 42,
+    id: "ops-manager-01",
+    email: "inventory@pharminvin.ai",
+    password: "Manager@2026",
+    fullName: "Siddharth Verma",
+    role: "manager",
+    facility: "Pharminvin Cold-Chain Vault — Turbhe",
+    licenseId: "OPS-MH-90812",
     createdAt: "2026-01-01T00:00:00.000Z",
   },
 ];
@@ -44,11 +34,7 @@ export function getStoredAccounts(): StoredAccount[] {
       return DEFAULT_ACCOUNTS;
     }
     const parsed = JSON.parse(raw) as StoredAccount[];
-    if (!Array.isArray(parsed) || parsed.length === 0) {
-      return DEFAULT_ACCOUNTS;
-    }
-
-    // Ensure default demo accounts are always present alongside newly registered users
+    if (!Array.isArray(parsed) || parsed.length === 0) return DEFAULT_ACCOUNTS;
     const merged = [...parsed];
     for (const def of DEFAULT_ACCOUNTS) {
       if (!merged.some((u) => u.email.toLowerCase() === def.email.toLowerCase())) {
@@ -71,7 +57,7 @@ export function saveStoredAccount(newAccount: StoredAccount): StoredAccount[] {
     try {
       localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(updated));
     } catch {
-      // Ignore storage quota issues
+      // Ignore storage quota errors
     }
   }
   return updated;
