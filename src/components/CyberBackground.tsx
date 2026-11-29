@@ -28,16 +28,16 @@ export default function CyberBackground({
     if (!ctx) return;
 
     let animId = 0;
-    let time = 0;
-    let w = window.innerWidth;
-    let h = window.innerHeight;
+    let t = 0;
+    let width = window.innerWidth;
+    let height = window.innerHeight;
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = window.innerWidth;
-      h = window.innerHeight;
-      canvas.width = Math.floor(w * dpr);
-      canvas.height = Math.floor(h * dpr);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
@@ -45,151 +45,140 @@ export default function CyberBackground({
     window.addEventListener("resize", resize);
 
     const onMouseMove = (e: MouseEvent) => {
-      mouseRef.current.tx = (e.clientX / w - 0.5) * 90;
-      mouseRef.current.ty = (e.clientY / h - 0.5) * 65;
+      mouseRef.current.tx = (e.clientX / width - 0.5) * 90;
+      mouseRef.current.ty = (e.clientY / height - 0.5) * 65;
     };
     window.addEventListener("mousemove", onMouseMove);
 
-    const colors = ["#8B5CF6", "#EC4899", "#22D3EE", "#F59E0B"];
-    const starCount = variant === "hero" ? 85 : 48;
-    const stars: StarParticle[] = Array.from({ length: starCount }, (_, i) => ({
-      x: (((i * 271) % 2000) - 1000) * 0.9,
-      y: (((i * 439) % 2000) - 1000) * 0.65,
-      z: ((i * 83) % 1000) + 60,
+    // 3D Warp-Speed Depth Particles rushing continuously toward viewer
+    const colors = isDark
+      ? ["#8B5CF6", "#00F0FF", "#F59E0B", "#EC4899"]
+      : ["#7C3AED", "#0891B2", "#D97706", "#DB2777"];
+
+    const particleCount = variant === "hero" ? 85 : 48;
+    const particles: StarParticle[] = Array.from({ length: particleCount }, (_, i) => ({
+      x: ((Math.sin(i * 19.19) * 0.5) * width) * 1.4,
+      y: ((Math.cos(i * 37.73) * 0.5) * height) * 1.4,
+      z: ((i / particleCount) * 1200) + 60,
       color: colors[i % colors.length],
     }));
 
     const render = () => {
-      time += 0.012;
+      t += variant === "hero" ? 0.014 : 0.009;
       mouseRef.current.x += (mouseRef.current.tx - mouseRef.current.x) * 0.045;
       mouseRef.current.y += (mouseRef.current.ty - mouseRef.current.y) * 0.045;
 
-      ctx.clearRect(0, 0, w, h);
+      ctx.clearRect(0, 0, width, height);
 
-      // Mouse-reactive 3D vanishing point
-      const vx = w * 0.5 + mouseRef.current.x * 1.1;
-      const vy = h * (variant === "hero" ? 0.48 : 0.44) + mouseRef.current.y * 0.9;
-      const maxDim = Math.max(w, h);
-      const intensity = variant === "hero" ? 1 : 0.58;
+      const cx = width * 0.5 + mouseRef.current.x * 0.8;
+      const cy = height * 0.48 + mouseRef.current.y * 0.8;
+      const intensity = variant === "hero" ? 1 : 0.52;
 
-      // 1. CONTINUOUS 3D INFINITE HEXAGONAL WARP TUNNEL (Optical Depth Illusion)
-      const ringCount = 16;
-      const speed = 0.24;
+      // 1. CONTINUOUS INFINITE 3D HEXAGONAL HYPERSPACE TUNNEL (Optical Depth Illusion)
+      const ringCount = 14;
+      const maxDepth = 1100;
+      const sides = 6;
 
       for (let i = 0; i < ringCount; i++) {
-        // Depth loops seamlessly from 0 (far center) to 1 (closest to viewer)
-        const rawDepth = ((i / ringCount) + time * speed) % 1;
-        const eased = Math.pow(rawDepth, 2.35);
-        const radius = eased * maxDim * 0.82;
-        if (radius < 6) continue;
+        // Depth loops seamlessly from far (1100) to near (10)
+        const rawZ = ((i * (maxDepth / ringCount) - t * 145) % maxDepth + maxDepth) % maxDepth + 20;
+        const scale = 320 / rawZ;
+        const radius = 190 * scale;
 
-        // Subtle counter-twist creates hypnotic 3D spiral illusion
-        const twist = rawDepth * 1.15 + Math.sin(time * 0.55) * 0.35;
-        const sides = 8;
+        if (radius > Math.max(width, height) * 1.35) continue;
+
+        const alpha = Math.min(1, (1 - rawZ / maxDepth) * 0.52) * intensity;
+        const twist = t * 0.45 + rawZ * 0.0022;
+        const shiftX = Math.sin(rawZ * 0.004 + t * 0.8) * 34 * scale;
+        const shiftY = Math.cos(rawZ * 0.003 + t * 0.6) * 24 * scale;
 
         ctx.beginPath();
         for (let s = 0; s <= sides; s++) {
           const angle = (s / sides) * Math.PI * 2 + twist;
-          const px = vx + Math.cos(angle) * radius * 1.18;
-          const py = vy + Math.sin(angle) * radius * 0.78;
+          const px = cx + shiftX + Math.cos(angle) * radius;
+          const py = cy + shiftY + Math.sin(angle) * radius;
           if (s === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
         }
 
-        const alpha =
-          Math.sin(rawDepth * Math.PI) * (isDark ? 0.34 : 0.18) * intensity;
-        const hueMix = i % 3;
-        const strokeColor =
-          hueMix === 0
-            ? `rgba(139, 92, 246, ${alpha.toFixed(3)})`
-            : hueMix === 1
-            ? `rgba(236, 72, 153, ${alpha.toFixed(3)})`
-            : `rgba(34, 211, 238, ${alpha.toFixed(3)})`;
-
-        ctx.strokeStyle = strokeColor;
-        ctx.lineWidth = 0.8 + eased * 1.6;
+        ctx.strokeStyle =
+          i % 3 === 0
+            ? `rgba(0, 240, 255, ${(alpha * (isDark ? 0.72 : 0.42)).toFixed(3)})`
+            : i % 3 === 1
+            ? `rgba(139, 92, 246, ${(alpha * (isDark ? 0.85 : 0.45)).toFixed(3)})`
+            : `rgba(245, 158, 11, ${(alpha * (isDark ? 0.42 : 0.25)).toFixed(3)})`;
+        ctx.lineWidth = Math.max(0.7, scale * 1.15);
         ctx.stroke();
       }
 
-      // 2. PERSPECTIVE TUNNEL CONVERGENCE RIBS (Infinite Architectural Corridor)
-      const ribCount = 8;
-      for (let r = 0; r < ribCount; r++) {
-        const angle = (r / ribCount) * Math.PI * 2 + Math.sin(time * 0.55) * 0.35;
-        const endX = vx + Math.cos(angle) * maxDim * 0.9;
-        const endY = vy + Math.sin(angle) * maxDim * 0.65;
-        const grad = ctx.createLinearGradient(vx, vy, endX, endY);
-        grad.addColorStop(0, "rgba(139, 92, 246, 0)");
-        grad.addColorStop(
-          0.4,
-          `rgba(139, 92, 246, ${(isDark ? 0.14 : 0.08) * intensity})`
-        );
-        grad.addColorStop(
-          1,
-          `rgba(34, 211, 238, ${(isDark ? 0.2 : 0.1) * intensity})`
-        );
-        ctx.beginPath();
-        ctx.moveTo(vx, vy);
-        ctx.lineTo(endX, endY);
-        ctx.strokeStyle = grad;
+      // 2. COUNTER-ROTATING MOIRÉ OPTICAL-ILLUSION INTERFERENCE RINGS
+      const moireCenters = [
+        { ox: cx - 18, oy: cy, rot: t * 0.55, color: isDark ? "rgba(139,92,246,0.16)" : "rgba(124,58,237,0.12)" },
+        { ox: cx + 18, oy: cy, rot: -t * 0.55, color: isDark ? "rgba(0,240,255,0.14)" : "rgba(6,182,212,0.1)" },
+      ];
+
+      moireCenters.forEach((m) => {
+        ctx.save();
+        ctx.translate(m.ox, m.oy);
+        ctx.rotate(m.rot);
+        ctx.strokeStyle = m.color;
         ctx.lineWidth = 1;
-        ctx.stroke();
-      }
+        for (let r = 80; r <= 420; r += 48) {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r, r * 0.42, 0.35, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
 
-      // 3. KINETIC 3D MOIRÉ INTERFERENCE WAVE RIBBONS (Bottom Spatial Terrain)
-      const waveLines = variant === "hero" ? 6 : 4;
-      for (let l = 0; l < waveLines; l++) {
+      // 3. CONTINUOUS FLOWING 3D RIBBON WAVES WITH TRAVELING PHOTONS
+      const waveCount = variant === "hero" ? 3 : 2;
+      for (let w = 0; w < waveCount; w++) {
         ctx.beginPath();
-        const baseY = h * (0.72 + l * 0.048);
-        for (let x = -20; x <= w + 20; x += 18) {
-          const yOffset =
-            Math.sin(x * 0.0045 + time * 1.6 + l * 0.65) * (20 + l * 4) +
-            Math.cos(x * 0.009 - time * 1.1 + l * 0.9) * 10;
-          const y = baseY + yOffset;
-          if (x === -20) ctx.moveTo(x, y);
+        const baseY = height * (0.3 + w * 0.22);
+        for (let x = -30; x <= width + 30; x += 22) {
+          const y =
+            baseY +
+            Math.sin(x * 0.0032 + t * (1.8 + w * 0.4) + w * 1.7) * (52 + w * 14) +
+            Math.cos(x * 0.006 - t * 1.1 + w) * 20;
+          if (x === -30) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         }
-        const waveAlpha = (isDark ? 0.22 : 0.12) * intensity;
-        const waveGrad = ctx.createLinearGradient(0, 0, w, 0);
-        waveGrad.addColorStop(0, "rgba(139, 92, 246, 0)");
-        waveGrad.addColorStop(0.28, `rgba(139, 92, 246, ${waveAlpha})`);
-        waveGrad.addColorStop(0.55, `rgba(236, 72, 153, ${waveAlpha})`);
-        waveGrad.addColorStop(0.8, `rgba(34, 211, 238, ${waveAlpha})`);
-        waveGrad.addColorStop(1, "rgba(34, 211, 238, 0)");
-        ctx.strokeStyle = waveGrad;
-        ctx.lineWidth = 1.25;
+        const grad = ctx.createLinearGradient(0, 0, width, 0);
+        grad.addColorStop(0, "rgba(139, 92, 246, 0)");
+        grad.addColorStop(0.28, `rgba(139, 92, 246, ${(0.34 * intensity).toFixed(2)})`);
+        grad.addColorStop(0.55, `rgba(0, 240, 255, ${(0.32 * intensity).toFixed(2)})`);
+        grad.addColorStop(0.8, `rgba(245, 158, 11, ${(0.22 * intensity).toFixed(2)})`);
+        grad.addColorStop(1, "rgba(0, 240, 255, 0)");
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.6;
         ctx.stroke();
       }
 
-      // 4. HYPER-SPEED 3D STARFIELD PHOTON STREAKS
-      const fov = 320;
-      for (let i = 0; i < stars.length; i++) {
-        const s = stars[i];
-        const prevZ = s.z;
-        s.z -= variant === "hero" ? 5.2 : 3.2;
-        if (s.z <= 12) {
-          s.z = 1000;
-          continue;
+      // 4. 3D WARP-SPEED DEPTH PARTICLES STREAKING OUTWARD
+      particles.forEach((p) => {
+        const prevZ = p.z;
+        p.z -= variant === "hero" ? 6.5 : 3.8;
+        if (p.z <= 12) {
+          p.z = 1200;
         }
 
-        const k = fov / s.z;
-        const pk = fov / prevZ;
-        const sx = vx + s.x * k;
-        const sy = vy + s.y * k;
-        const px = vx + s.x * pk;
-        const py = vy + s.y * pk;
+        const fov = 340;
+        const sx = cx + (p.x * fov) / p.z;
+        const sy = cy + (p.y * fov) / p.z;
+        const px = cx + (p.x * fov) / prevZ;
+        const py = cy + (p.y * fov) / prevZ;
 
-        if (sx < -40 || sx > w + 40 || sy < -40 || sy > h + 40) continue;
+        if (sx < -40 || sx > width + 40 || sy < -40 || sy > height + 40) return;
 
-        const alpha = Math.min(1, (1 - s.z / 1000) * 0.9) * intensity;
+        const size = Math.max(0.8, (1 - p.z / 1200) * 3.1);
         ctx.beginPath();
         ctx.moveTo(px, py);
         ctx.lineTo(sx, sy);
-        ctx.strokeStyle = s.color;
-        ctx.globalAlpha = isDark ? alpha * 0.8 : alpha * 0.45;
-        ctx.lineWidth = Math.max(0.8, (1 - s.z / 1000) * 2.4);
+        ctx.strokeStyle = `${p.color}${isDark ? "99" : "66"}`;
+        ctx.lineWidth = size;
         ctx.stroke();
-        ctx.globalAlpha = 1;
-      }
+      });
 
       animId = requestAnimationFrame(render);
     };
@@ -207,30 +196,35 @@ export default function CyberBackground({
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
       aria-hidden="true"
     >
-      {/* Floating 3D Refractive Glass Prism Shards */}
+      {/* Continuous Moving Perspective Floor Illusion */}
       <div
-        className={`prism-refract absolute top-[10%] right-[7%] h-44 w-44 rounded-3xl ${
-          variant === "hero" ? "opacity-75" : "opacity-30"
+        className={`absolute inset-x-[-20%] bottom-[-8%] h-[42vh] cyber-floor-grid ${
+          variant === "hero" ? "opacity-80" : "opacity-35"
         }`}
-      />
-      <div
-        className={`prism-refract absolute bottom-[14%] left-[5%] h-32 w-52 rounded-3xl ${
-          variant === "hero" ? "opacity-65" : "opacity-25"
-        }`}
-        style={{ animationDelay: "3.5s" }}
       />
 
-      {/* Continuous 3D Optical-Illusion Canvas */}
-      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
-
-      {/* Readability Radial Vignette + Film Grain */}
+      {/* Floating Refracted Glass Prisms */}
       <div
-        className={`absolute inset-0 ${
-          isDark
-            ? "bg-[radial-gradient(circle_at_center,transparent_25%,rgba(4,2,12,0.72)_100%)]"
-            : "bg-[radial-gradient(circle_at_center,transparent_35%,rgba(245,243,255,0.65)_100%)]"
+        className={`prism-refract animate-drift absolute top-[10%] right-[7%] h-44 w-44 rounded-3xl ${
+          variant === "hero" ? "opacity-75" : "opacity-25"
         }`}
       />
+      <div
+        className={`prism-refract animate-drift absolute bottom-[14%] left-[4%] h-28 w-52 rounded-3xl ${
+          variant === "hero" ? "opacity-65" : "opacity-20"
+        }`}
+        style={{ animationDelay: "2.8s" }}
+      />
+
+      {/* 60FPS Optical Illusion Infinite Tunnel + Moiré Canvas */}
+      <canvas
+        ref={canvasRef}
+        className={`absolute inset-0 h-full w-full ${
+          variant === "hero" ? "opacity-100" : "opacity-65"
+        }`}
+      />
+
+      {/* Cinema Noise Overlay */}
       <div className="absolute inset-0 cinema-noise" />
     </div>
   );
