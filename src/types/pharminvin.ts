@@ -1,4 +1,4 @@
-export type UserRole = "admin" | "doctor" | "patient";
+export type UserRole = "owner" | "manager";
 
 export interface AuthUser {
   id: string;
@@ -7,7 +7,6 @@ export interface AuthUser {
   role: UserRole;
   facility: string;
   licenseId?: string;
-  age?: number;
 }
 
 export interface StoredAccount extends AuthUser {
@@ -15,14 +14,16 @@ export interface StoredAccount extends AuthUser {
   createdAt: string;
 }
 
-export type BatchStatus = "active" | "quarantined" | "depleted";
+export type BatchStatus = "active" | "quarantined" | "depleted" | "swapped";
 export type StockVelocity = "fast" | "medium" | "slow";
+export type CdscoStatus = "verified" | "recall_alert";
 
 export interface InventoryBatch {
   id: string;
   batchId: string;
   name: string;
   genericName: string;
+  saltGroup: string;
   manufacturer: string;
   category:
     | "Biologics & Insulin"
@@ -37,10 +38,29 @@ export interface InventoryBatch {
   quantity: number;
   reorderPoint: number;
   unitPrice: number;
+  marginPercent: number;
   shelfZoneId: string;
   shelfZoneLabel: string;
+  drawerCode: string; // e.g., R1-A02
+  rackBay: "Rack Alpha (Fast)" | "Rack Beta (Ambient)" | "Cryo-Bay Gamma";
+  gs1Hash: string;
+  cdscoStatus: CdscoStatus;
   status: BatchStatus;
   velocity: StockVelocity;
+}
+
+export interface SwapOpportunity {
+  id: string;
+  batchId: string;
+  medicineName: string;
+  partnerPharmacy: string;
+  location: string;
+  distanceKm: number;
+  demandSpikePercent: number;
+  unitsRequested: number;
+  recoveryPercent: number;
+  estimatedRecoveryInr: number;
+  status: "ready" | "liquidated";
 }
 
 export interface TelemetryPoint {
@@ -94,43 +114,6 @@ export interface RestockOrder {
   status: "Submitted" | "Dispatched" | "Cold-Chain Transit" | "Delivered";
   etaHours: number;
   createdAt: string;
-}
-
-export interface DosageSlot {
-  morning: boolean;
-  afternoon: boolean;
-  night: boolean;
-}
-
-export interface PrescribedMedicine {
-  id: string;
-  name: string;
-  composition: string;
-  dosageText: string;
-  frequency: {
-    morning: boolean;
-    afternoon: boolean;
-    night: boolean;
-  };
-  takenToday: DosageSlot;
-  sideEffects: string[];
-  storageTip: string;
-  withFood: string;
-}
-
-export interface DigitalPrescription {
-  id: string;
-  rxCode: string;
-  patientName: string;
-  patientId: string;
-  patientEmail?: string;
-  age: number;
-  doctorName: string;
-  hospital: string;
-  issuedDate: string;
-  validUntil: string;
-  diagnosis: string;
-  medications: PrescribedMedicine[];
 }
 
 export interface DemandForecastPoint {
