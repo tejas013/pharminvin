@@ -8,45 +8,45 @@
   }
 
   body {
-    @apply bg-[#F5F3FF] text-slate-900 dark:bg-[#04020C] dark:text-slate-100 antialiased selection:bg-fuchsia-500/30 selection:text-fuchsia-100;
+    @apply bg-[#F5F3FF] text-slate-900 dark:bg-[#04020D] dark:text-slate-100 antialiased selection:bg-violet-500/40 selection:text-cyan-100;
   }
 }
 
-/* Quantum Nebula Obsidian Volumetric Base */
+/* Quantum Obsidian, Electric Violet & Hyper-Cyan Volumetric Mesh */
 .spatial-mesh-dark {
-  background-color: #04020c;
+  background-color: #04020d;
   background-image:
-    radial-gradient(ellipse 68% 48% at 18% 0%, rgba(139, 92, 246, 0.24) 0%, transparent 62%),
-    radial-gradient(ellipse 58% 45% at 86% 8%, rgba(236, 72, 153, 0.2) 0%, transparent 58%),
-    radial-gradient(ellipse 60% 48% at 50% 100%, rgba(34, 211, 238, 0.16) 0%, transparent 65%);
+    radial-gradient(ellipse 68% 48% at 14% 0%, rgba(139, 92, 246, 0.28) 0%, transparent 62%),
+    radial-gradient(ellipse 58% 45% at 88% 6%, rgba(0, 240, 255, 0.2) 0%, transparent 58%),
+    radial-gradient(ellipse 55% 45% at 50% 105%, rgba(245, 158, 11, 0.14) 0%, transparent 65%);
 }
 
 .spatial-mesh-light {
   background-color: #f5f3ff;
   background-image:
-    radial-gradient(ellipse 65% 45% at 15% 0%, rgba(139, 92, 246, 0.16) 0%, transparent 60%),
-    radial-gradient(ellipse 55% 45% at 88% 10%, rgba(236, 72, 153, 0.12) 0%, transparent 55%),
-    radial-gradient(ellipse 55% 45% at 50% 100%, rgba(34, 211, 238, 0.12) 0%, transparent 60%);
+    radial-gradient(ellipse 65% 45% at 12% 0%, rgba(139, 92, 246, 0.16) 0%, transparent 60%),
+    radial-gradient(ellipse 55% 45% at 90% 10%, rgba(6, 182, 212, 0.14) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 50% at 50% 100%, rgba(245, 158, 11, 0.1) 0%, transparent 60%);
 }
 
-/* Cinema Micro-Grain Texture */
+/* Cinema Micro-Grain */
 .cinema-noise {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
 }
 
-/* Core 3D Beveled Glassmorphism (Strict Tailwind v3 valid opacity steps) */
+/* Spatial 3D Beveled Glassmorphism (100% Valid Tailwind v3 Opacities) */
 .glass-card {
-  @apply relative rounded-2xl border border-violet-200/80 bg-white/80 backdrop-blur-2xl transition-all duration-300 dark:border-white/10 dark:bg-[#0B071C]/75;
+  @apply relative rounded-2xl border border-violet-200/80 bg-white/80 backdrop-blur-2xl transition-all duration-300 dark:border-violet-400/20 dark:bg-[#0B071D]/75;
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.6),
-    0 16px 38px -14px rgba(15, 23, 42, 0.1);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.55),
+    0 14px 36px -14px rgba(30, 27, 75, 0.12);
 }
 
 .dark .glass-card {
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
+    inset 0 1px 0 0 rgba(196, 181, 253, 0.18),
     inset 0 0 28px 0 rgba(139, 92, 246, 0.06),
-    0 24px 56px -22px rgba(0, 0, 0, 0.92);
+    0 24px 56px -20px rgba(0, 0, 0, 0.92);
 }
 
 .glass-card-hover {
@@ -54,55 +54,52 @@
 }
 
 .glass-card-hover:hover {
-  @apply border-violet-500/50 dark:border-fuchsia-400/50;
+  @apply border-cyan-400/50 dark:border-cyan-300/50;
   box-shadow:
-    inset 0 1px 0 0 rgba(232, 121, 249, 0.3),
-    0 0 42px -10px rgba(139, 92, 246, 0.45),
-    0 28px 54px -20px rgba(0, 0, 0, 0.8);
+    inset 0 1px 0 0 rgba(103, 232, 249, 0.35),
+    0 0 42px -10px rgba(139, 92, 246, 0.5),
+    0 26px 52px -20px rgba(0, 0, 0, 0.8);
 }
 
-/* Material & Texture Swatches */
+/* Tactile Material Swatches */
 .mat-titanium {
   background-image:
     repeating-linear-gradient(
       115deg,
-      rgba(255, 255, 255, 0.035) 0px,
-      rgba(255, 255, 255, 0.035) 1px,
+      rgba(255, 255, 255, 0.04) 0px,
+      rgba(255, 255, 255, 0.04) 1px,
       transparent 1px,
       transparent 3px
     ),
-    linear-gradient(135deg, rgba(167, 139, 250, 0.2), rgba(11, 7, 28, 0.9) 55%, rgba(236, 72, 153, 0.16));
-  border-color: rgba(196, 181, 253, 0.28) !important;
+    linear-gradient(135deg, rgba(167, 139, 250, 0.2), rgba(11, 7, 29, 0.9) 55%, rgba(6, 182, 212, 0.18));
+  border-color: rgba(196, 181, 253, 0.3) !important;
 }
 
 .mat-carbon {
-  background-color: #080515;
+  background-color: #070415;
   background-image:
-    linear-gradient(27deg, #120b2a 5px, transparent 5px),
-    linear-gradient(207deg, #120b2a 5px, transparent 5px),
-    linear-gradient(27deg, #1a103a 5px, transparent 5px),
-    linear-gradient(207deg, #1a103a 5px, transparent 5px),
-    linear-gradient(90deg, #0c071e 10px, transparent 10px),
-    linear-gradient(#100a26 25%, #080515 25%, #080515 50%, transparent 50%, transparent 75%, #160e33 75%, #160e33);
+    linear-gradient(27deg, #130b2e 5px, transparent 5px),
+    linear-gradient(207deg, #130b2e 5px, transparent 5px),
+    linear-gradient(27deg, #1a1040 5px, transparent 5px),
+    linear-gradient(207deg, #1a1040 5px, transparent 5px),
+    linear-gradient(90deg, #0b061f 10px, transparent 10px),
+    linear-gradient(#0e0826 25%, #070415 25%, #070415 50%, transparent 50%, transparent 75%, #160e35 75%, #160e35);
   background-size: 16px 16px;
   background-position: 0 4px, 8px 0, 0 12px, 8px 8px, 0 0, 0 0;
-  border-color: rgba(139, 92, 246, 0.35) !important;
+  border-color: rgba(139, 92, 246, 0.38) !important;
 }
 
 .mat-chrome {
   background-image:
     linear-gradient(
       125deg,
-      rgba(245, 208, 254, 0.22) 0%,
-      rgba(139, 92, 246, 0.2) 25%,
-      rgba(11, 7, 28, 0.88) 54%,
-      rgba(34, 211, 238, 0.2) 78%,
-      rgba(236, 72, 153, 0.22) 100%
+      rgba(233, 213, 255, 0.25) 0%,
+      rgba(0, 240, 255, 0.2) 26%,
+      rgba(15, 10, 38, 0.88) 52%,
+      rgba(251, 191, 36, 0.2) 76%,
+      rgba(168, 85, 247, 0.28) 100%
     );
-  border-color: rgba(232, 121, 249, 0.38) !important;
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.45),
-    0 0 42px -12px rgba(236, 72, 153, 0.45);
+  border-color: rgba(165, 243, 252, 0.42) !important;
 }
 
 /* Glowing Fiber-Optic Photon Divider */
@@ -124,8 +121,8 @@
     90deg,
     transparent 0%,
     rgba(139, 92, 246, 0.45) 25%,
-    rgba(236, 72, 153, 0.55) 50%,
-    rgba(34, 211, 238, 0.45) 75%,
+    rgba(0, 240, 255, 0.65) 50%,
+    rgba(245, 158, 11, 0.45) 75%,
     transparent 100%
   );
 }
@@ -140,16 +137,16 @@
   background: linear-gradient(
     90deg,
     transparent,
-    #c084fc,
+    #a78bfa,
     #ffffff,
-    #22d3ee,
+    #00f0ff,
     transparent
   );
-  box-shadow: 0 0 16px 2px rgba(236, 72, 153, 0.9);
+  box-shadow: 0 0 16px 2px rgba(0, 240, 255, 0.9);
   animation: fiberPulse 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
-/* Animated Conic Holographic Prism Border */
+/* Rotating Holographic Conic Laser Border */
 @property --beam-angle {
   syntax: "<angle>";
   initial-value: 0deg;
@@ -175,10 +172,10 @@
   background: conic-gradient(
     from var(--beam-angle),
     transparent 0deg,
-    rgba(139, 92, 246, 0.95) 55deg,
-    rgba(236, 72, 153, 0.9) 105deg,
-    rgba(34, 211, 238, 0.85) 150deg,
-    transparent 200deg,
+    rgba(139, 92, 246, 0.95) 45deg,
+    rgba(0, 240, 255, 0.95) 95deg,
+    rgba(245, 158, 11, 0.85) 140deg,
+    transparent 190deg,
     transparent 360deg
   );
   -webkit-mask:
@@ -190,34 +187,28 @@
   animation: spinBeam 5.5s linear infinite;
 }
 
-/* Refracted 3D Prism Float */
-@keyframes prismOrbit {
-  0%, 100% {
-    transform: perspective(900px) translate3d(0, 0, 0) rotateX(14deg) rotateY(-18deg) rotateZ(8deg);
+/* Optical Illusion Continuous Moving Perspective Floor */
+@keyframes gridAdvance {
+  from {
+    background-position: 0 0;
   }
-  50% {
-    transform: perspective(900px) translate3d(0, -22px, 30px) rotateX(-12deg) rotateY(20deg) rotateZ(-6deg);
+  to {
+    background-position: 0 56px;
   }
 }
 
-.prism-refract {
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.16) 0%,
-    rgba(139, 92, 246, 0.14) 35%,
-    rgba(236, 72, 153, 0.1) 70%,
-    rgba(34, 211, 238, 0.14) 100%
-  );
-  backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow:
-    inset 1px 1px 0 rgba(255, 255, 255, 0.4),
-    inset -1px -1px 0 rgba(236, 72, 153, 0.25),
-    0 24px 60px -20px rgba(0, 0, 0, 0.8);
-  animation: prismOrbit 10s ease-in-out infinite;
+.cyber-floor-grid {
+  background-size: 56px 56px;
+  background-image:
+    linear-gradient(to right, rgba(139, 92, 246, 0.28) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 240, 255, 0.28) 1px, transparent 1px);
+  transform: perspective(640px) rotateX(69deg);
+  transform-origin: center top;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), transparent 85%);
+  animation: gridAdvance 2.2s linear infinite;
 }
 
-/* Sweeping Scanner Beam */
+/* Sweeping Scanner Line */
 @keyframes scanSweep {
   0% {
     transform: translateY(-100%);
@@ -236,10 +227,38 @@
 }
 
 .scanline-beam {
-  animation: scanSweep 5s ease-in-out infinite;
+  animation: scanSweep 4.8s ease-in-out infinite;
 }
 
-/* Custom Ultra-Thin Scrollbar */
+/* Floating Refracted Prism */
+.prism-refract {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(139, 92, 246, 0.14) 38%,
+    rgba(0, 240, 255, 0.1) 68%,
+    rgba(245, 158, 11, 0.1) 100%
+  );
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(196, 181, 253, 0.25);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.35),
+    0 24px 60px -20px rgba(0, 0, 0, 0.75);
+}
+
+@keyframes driftSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(12deg);
+  }
+  50% {
+    transform: translate3d(0, -22px, 0) rotate(22deg);
+  }
+}
+
+.animate-drift {
+  animation: driftSlow 8s ease-in-out infinite;
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -255,5 +274,5 @@
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(236, 72, 153, 0.75);
+  background: rgba(0, 240, 255, 0.7);
 }
