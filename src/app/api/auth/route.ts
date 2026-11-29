@@ -4,24 +4,29 @@ import { DEFAULT_ACCOUNTS } from "@/lib/authStorage";
 import { AuthUser, StoredAccount, UserRole } from "@/types/pharminvin";
 
 const globalAuthStore = globalThis as unknown as {
-  __pharminvinOpsUsers?: StoredAccount[];
+  __pharminvinOperators?: StoredAccount[];
 };
 
 function getServerAccounts(clientAccounts?: StoredAccount[]): StoredAccount[] {
-  if (!globalAuthStore.__pharminvinOpsUsers) {
-    globalAuthStore.__pharminvinOpsUsers = [...DEFAULT_ACCOUNTS];
+  if (!globalAuthStore.__pharminvinOperators) {
+    globalAuthStore.__pharminvinOperators = [...DEFAULT_ACCOUNTS];
   }
-  const merged = new Map<string, StoredAccount>();
-  for (const acc of DEFAULT_ACCOUNTS) merged.set(acc.email.toLowerCase(), acc);
-  for (const acc of globalAuthStore.__pharminvinOpsUsers) {
-    merged.set(acc.email.toLowerCase(), acc);
+
+  const mergedMap = new Map<string, StoredAccount>();
+  for (const acc of DEFAULT_ACCOUNTS) {
+    mergedMap.set(acc.email.toLowerCase(), acc);
+  }
+  for (const acc of globalAuthStore.__pharminvinOperators) {
+    mergedMap.set(acc.email.toLowerCase(), acc);
   }
   if (Array.isArray(clientAccounts)) {
     for (const acc of clientAccounts) {
-      if (acc?.email && acc?.password) merged.set(acc.email.toLowerCase(), acc);
+      if (acc?.email && acc?.password) {
+        mergedMap.set(acc.email.toLowerCase(), acc);
+      }
     }
   }
-  return Array.from(merged.values());
+  return Array.from(mergedMap.values());
 }
 
 function stripPassword(account: StoredAccount): AuthUser {
@@ -48,58 +53,66 @@ export async function POST(request: Request) {
       clientAccounts?: StoredAccount[];
     };
 
-    if (body.mode === "demo") {
-      const targetRole: UserRole =
+    const { mode } = body;
+
+    if (mode === "demo") {
+      const selectedRole: UserRole =
         body.role === "manager" ? "manager" : "owner";
-      const demo =
-        DEFAULT_ACCOUNTS.find((a) => a.role === targetRole) ||
+      const demoAccount =
+        DEFAULT_ACCOUNTS.find((a) => a.role === selectedRole) ||
         DEFAULT_ACCOUNTS[0];
+
       return NextResponse.json({
-        user: stripPassword(demo),
+        user: stripPassword(demoAccount),
         backend: isSupabaseConfigured ? "supabase-ready" : "local-registry",
       });
     }
 
-    const email = (body.email || "").trim().toLowerCase();
+    const normalizedEmail = (body.email || "").trim().toLowerCase();
     const password = (body.password || "").trim();
 
-    if (!email || !email.includes("@")) {
+    if (!normalizedEmail || !normalizedEmail.includes("@")) {
       return NextResponse.json(
         { error: "Please enter a valid work email address." },
         { status: 400 }
       );
     }
-    if (password.length < 6) {
+
+    if (!password || password.length < 6) {
       return NextResponse.json(
-        { error: "Password must be at least 6 characters." },
+        { error: "Password must be at least 6 characters long." },
         { status: 400 }
       );
     }
 
     const accounts = getServerAccounts(body.clientAccounts);
 
-    if (body.mode === "signup") {
+    if (mode === "signup") {
       const cleanName = (body.fullName || "").trim();
       if (cleanName.length < 2) {
         return NextResponse.json(
-          { error: "Please enter the pharmacy operator's full name." },
+          { error: "Please enter operator full name." },
           { status: 400 }
         );
       }
-      if (accounts.some((a) => a.email.toLowerCase() === email)) {
+
+      const existing = accounts.find(
+        (a) => a.email.toLowerCase() === normalizedEmail
+      );
+      if (existing) {
         return NextResponse.json(
-          { error: "This email is already registered. Please sign in instead." },
+          { error: "This email is already registered. Switch to Sign In." },
           { status: 409 }
         );
       }
 
       const selectedRole: UserRole =
         body.role === "manager" ? "manager" : "owner";
-      let userId = `ops-${Date.now()}`;
+      let userId = `op-${Date.now()}`;
 
       if (isSupabaseConfigured && supabase) {
         const { data, error } = await supabase.auth.signUp({
-          email,
+          email: normalizedEmail,
           password,
           options: {
             data: {
@@ -117,21 +130,21 @@ export async function POST(request: Request) {
 
       const newAccount: StoredAccount = {
         id: userId,
-        email,
+        email: normalizedEmail,
         password,
         fullName: cleanName,
         role: selectedRole,
         facility:
-          (body.facility || "").trim() || "Pharminvin Smart Pharmacy Hub",
+          (body.facility || "").trim() || "Pharminvin Smart Store — Navi Mumbai",
         licenseId:
           (body.licenseId || "").trim() ||
-          `DL-MH-${Math.floor(10000 + Math.random() * 89999)}`,
+          `CDSCO-${Math.floor(10000 + Math.random() * 90000)}`,
         createdAt: new Date().toISOString(),
       };
 
-      globalAuthStore.__pharminvinOpsUsers = [
+      globalAuthStore.__pharminvinOperators = [
         newAccount,
-        ...(globalAuthStore.__pharminvinOpsUsers || []),
+        ...(globalAuthStore.__pharminvinOperators || []),
       ];
 
       return NextResponse.json(
@@ -140,16 +153,17 @@ export async function POST(request: Request) {
       );
     }
 
-    const matched = accounts.find((a) => a.email.toLowerCase() === email);
+    const matched = accounts.find(
+      (a) => a.email.toLowerCase() === normalizedEmail
+    );
+
     if (!matched) {
       return NextResponse.json(
-        {
-          error:
-            "Account not found. Switch to 'Register Store' to onboard your pharmacy.",
-        },
+        { error: "Account not found. Click 'Register Store' to create one." },
         { status: 401 }
       );
     }
+
     if (matched.password !== password) {
       return NextResponse.json(
         { error: "Incorrect password. Please try again." },
