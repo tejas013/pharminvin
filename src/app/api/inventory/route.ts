@@ -5,47 +5,41 @@ import { InventoryBatch } from "@/types/pharminvin";
 
 export async function GET() {
   const store = getServerStore();
-
-  if (isSupabaseConfigured && supabase) {
-    const { data, error } = await supabase
-      .from("inventory_batches")
-      .select("*")
-      .order("expiry_date", { ascending: true });
-
-    if (!error && data && data.length > 0) {
-      const mapped: InventoryBatch[] = data.map((row) => ({
-        id: row.id,
-        batchId: row.batch_id,
-        name: row.name,
-        genericName: row.generic_name,
-        manufacturer: row.manufacturer,
-        category: row.category,
-        manufactureDate: row.manufacture_date,
-        expiryDate: row.expiry_date,
-        quantity: Number(row.quantity),
-        reorderPoint: Number(row.reorder_point),
-        unitPrice: Number(row.unit_price),
-        shelfZoneId: row.shelf_zone_id,
-        shelfZoneLabel: row.shelf_zone_label,
-        status: row.status,
-        velocity: row.velocity,
-      }));
-      return NextResponse.json({ batches: mapped, source: "supabase" });
-    }
-  }
-
   return NextResponse.json({ batches: store.inventory, source: "memory" });
 }
 
 export async function POST(request: Request) {
   try {
-    const body = (await request.json()) as Omit<InventoryBatch, "id" | "status">;
+    const body = (await request.json()) as Partial<InventoryBatch>;
     const store = getServerStore();
 
     const newBatch: InventoryBatch = {
-      ...body,
       id: `inv-${Date.now()}`,
+      batchId: body.batchId || `PHV-${Math.floor(1000 + Math.random() * 9000)}`,
+      name: body.name || "Unnamed Batch",
+      genericName: body.genericName || "Standard Compound",
+      saltGroup: body.saltGroup || "GENERIC-GROUP",
+      manufacturer: body.manufacturer || "Cipla Ltd.",
+      category: body.category || "Antibiotics",
+      manufactureDate:
+        body.manufactureDate || new Date().toISOString().split("T")[0],
+      expiryDate:
+        body.expiryDate ||
+        new Date(Date.now() + 180 * 86400000).toISOString().split("T")[0],
+      quantity: Number(body.quantity) || 100,
+      reorderPoint: Number(body.reorderPoint) || 80,
+      unitPrice: Number(body.unitPrice) || 200,
+      marginPercent: Number(body.marginPercent) || 26,
+      shelfZoneId: body.shelfZoneId || "zone-ambient-c",
+      shelfZoneLabel: body.shelfZoneLabel || "Controlled Ambient C [15°C–25°C]",
+      drawerCode: body.drawerCode || "A1-D04",
+      rackBay: body.rackBay || "Rack Alpha (Fast)",
+      gs1Hash:
+        body.gs1Hash ||
+        `0x${Math.floor(1000 + Math.random() * 9000)}...F2A1 (GS1-128)`,
+      cdscoStatus: body.cdscoStatus || "verified",
       status: "active",
+      velocity: body.velocity || "fast",
     };
 
     store.inventory = [newBatch, ...store.inventory];
@@ -83,7 +77,7 @@ export async function PATCH(request: Request) {
   try {
     const body = (await request.json()) as {
       id: string;
-      action: "dispense" | "quarantine" | "restock";
+      action: "dispense" | "quarantine" | "restock" | "swap";
       amount?: number;
     };
     const store = getServerStore();
@@ -101,6 +95,10 @@ export async function PATCH(request: Request) {
       if (current.quantity === 0) current.status = "depleted";
     } else if (body.action === "quarantine") {
       current.status = "quarantined";
+    } else if (body.action === "swap") {
+      const qtySwapped = Math.max(1, body.amount ?? current.quantity);
+      current.quantity = Math.max(0, current.quantity - qtySwapped);
+      if (current.quantity === 0) current.status = "swapped";
     } else if (body.action === "restock") {
       current.quantity += Math.max(1, body.amount ?? 50);
       if (current.status === "depleted") current.status = "active";
