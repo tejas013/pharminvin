@@ -3,22 +3,20 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
-  Activity,
   AlertCircle,
   ArrowRight,
+  ArrowRightLeft,
   BadgeCheck,
   Building2,
   CheckCircle2,
-  Cpu,
   Eye,
   EyeOff,
+  Lightbulb,
   Lock,
   Moon,
   ShieldCheck,
   Sparkles,
-  Stethoscope,
   Sun,
-  UserCheck,
 } from "lucide-react";
 import BrandLogo from "./BrandLogo";
 import SpatialCard from "./SpatialCard";
@@ -38,14 +36,13 @@ export default function AuthPortal({
   onToggleTheme,
 }: AuthPortalProps) {
   const [mode, setMode] = useState<"login" | "signup">("login");
-  const [role, setRole] = useState<UserRole>("patient");
+  const [role, setRole] = useState<UserRole>("owner");
   const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("dr.sharma@pharminvin.ai");
+  const [email, setEmail] = useState("owner@pharminvin.ai");
   const [password, setPassword] = useState("Pharminvin@2026");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [facility, setFacility] = useState("");
   const [licenseId, setLicenseId] = useState("");
-  const [age, setAge] = useState("28");
   const [showPassword, setShowPassword] = useState(false);
 
   const [savedAccounts, setSavedAccounts] = useState<StoredAccount[]>([]);
@@ -62,26 +59,16 @@ export default function AuthPortal({
     setError(null);
     setSuccessMsg(null);
     if (nextMode === "signup") {
-      // Clear pre-filled demo credentials so new Patient/Doctor registration is effortless
       setFullName("");
       setEmail("");
       setPassword("");
       setConfirmPassword("");
       setFacility("");
       setLicenseId("");
-      setAge("28");
     } else {
       setEmail("");
       setPassword("");
     }
-  };
-
-  const handleQuickFill = (acc: StoredAccount) => {
-    setMode("login");
-    setEmail(acc.email);
-    setPassword(acc.password);
-    setError(null);
-    setSuccessMsg(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -95,18 +82,17 @@ export default function AuthPortal({
         return;
       }
       if (password.length < 6) {
-        setError("Password must be at least 6 characters long.");
+        setError("Password must be at least 6 characters.");
         return;
       }
       if (password !== confirmPassword) {
-        setError("Passwords do not match. Please re-enter carefully.");
+        setError("Passwords do not match.");
         return;
       }
     }
 
     setLoading(true);
     try {
-      const clientAccounts = getStoredAccounts();
       const res = await fetch("/api/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -118,25 +104,17 @@ export default function AuthPortal({
           role,
           facility: facility.trim(),
           licenseId: licenseId.trim(),
-          age: role === "patient" ? Number(age) || 28 : undefined,
-          clientAccounts,
+          clientAccounts: getStoredAccounts(),
         }),
       });
 
       const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Authentication failed. Please try again.");
-      }
+      if (!res.ok) throw new Error(data.error || "Authentication failed.");
 
       if (mode === "signup" && data.account) {
-        const updatedList = saveStoredAccount(data.account as StoredAccount);
-        setSavedAccounts(updatedList);
-        setSuccessMsg(
-          `Registration successful for ${data.user.fullName} (${data.user.role.toUpperCase()})! Launching your portal...`
-        );
-        setTimeout(() => {
-          onLogin(data.user as AuthUser);
-        }, 650);
+        setSavedAccounts(saveStoredAccount(data.account as StoredAccount));
+        setSuccessMsg(`Store onboarded for ${data.user.fullName}! Launching OS...`);
+        setTimeout(() => onLogin(data.user as AuthUser), 600);
       } else {
         onLogin(data.user as AuthUser);
       }
@@ -150,7 +128,6 @@ export default function AuthPortal({
   const handleDemoLogin = async (demoRole: UserRole) => {
     setLoading(true);
     setError(null);
-    setSuccessMsg(null);
     try {
       const res = await fetch("/api/auth", {
         method: "POST",
@@ -158,10 +135,10 @@ export default function AuthPortal({
         body: JSON.stringify({ mode: "demo", role: demoRole }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Demo login failed");
+      if (!res.ok) throw new Error(data.error || "Demo launch failed");
       onLogin(data.user as AuthUser);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Demo login failed");
+      setError(err instanceof Error ? err.message : "Demo launch failed");
     } finally {
       setLoading(false);
     }
@@ -175,137 +152,121 @@ export default function AuthPortal({
     >
       <CyberBackground isDark={isDark} variant="hero" />
 
-      {/* Top Glass Header Strip */}
       <div className="absolute top-5 inset-x-5 sm:inset-x-8 z-20 flex items-center justify-between">
-        <div className="hidden sm:inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/60 dark:bg-[#050C1B]/70 backdrop-blur-xl px-4 py-1.5 text-[11px] font-semibold text-slate-700 dark:text-cyan-200">
-          <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-          CDSCO &amp; WHO GDP Cold-Chain Architecture · Spatial OS v3.0
+        <div className="hidden sm:inline-flex items-center gap-2 rounded-full border border-violet-400/30 bg-white/70 dark:bg-[#0B061E]/75 backdrop-blur-xl px-4 py-1.5 text-[11px] font-semibold text-violet-900 dark:text-fuchsia-200">
+          <span className="h-2 w-2 rounded-full bg-fuchsia-400 animate-pulse" />
+          AUTONOMOUS PHARMACY INVENTORY OS · QUANTUM EDITION v4.0
         </div>
 
         <button
           onClick={onToggleTheme}
-          className="ml-auto glass-card flex items-center gap-2 px-3.5 py-2 text-xs font-semibold hover:border-cyan-400/50"
+          className="ml-auto glass-card flex items-center gap-2 px-3.5 py-2 text-xs font-semibold hover:border-fuchsia-400/50"
         >
           {isDark ? (
             <>
               <Sun className="h-4 w-4 text-amber-300" />
-              <span>Clinical Light</span>
+              <span>Daylight Mode</span>
             </>
           ) : (
             <>
-              <Moon className="h-4 w-4 text-teal-700" />
-              <span>Spatial Obsidian</span>
+              <Moon className="h-4 w-4 text-violet-700" />
+              <span>Quantum Dark</span>
             </>
           )}
         </button>
       </div>
 
       <div className="relative z-10 grid w-full max-w-6xl grid-cols-1 gap-10 lg:grid-cols-12 items-center pt-14 sm:pt-6">
-        {/* Left Spatial Studio Hero */}
+        {/* Left Hero */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
           className="lg:col-span-6 space-y-6"
         >
-          <BrandLogo size={54} subtitle="NATIONAL SMART PHARMACY OS" />
+          <BrandLogo size={54} subtitle="NEXT-GEN PHARMACY COMMAND OS" />
 
-          <h1 className="font-display text-4xl sm:text-5xl xl:text-[54px] font-bold tracking-tight leading-[1.04] text-slate-900 dark:text-white">
-            Zero-Waste Pharma Inventory &amp;{" "}
-            <span className="bg-gradient-to-r from-teal-400 via-cyan-300 to-emerald-400 bg-clip-text text-transparent">
-              Cold-Chain Intelligence.
+          <h1 className="font-display text-4xl sm:text-5xl xl:text-[54px] font-bold tracking-tight leading-[1.03] text-slate-900 dark:text-white">
+            Beyond Drawer Tracking.{" "}
+            <span className="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-300 bg-clip-text text-transparent">
+              Zero-Waste Profit Protection.
             </span>
           </h1>
 
-          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300/85 leading-relaxed max-w-xl">
-            Register new <strong>Patients</strong>, <strong>Doctors</strong>, or{" "}
-            <strong>Pharmacists</strong> with real credential validation—or
-            jump straight in with 1-click role previews below.
+          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300/90 leading-relaxed max-w-xl">
+            Built exclusively for smart pharmacies: interactive{" "}
+            <strong>3D Pick-to-Light Smart Shelves</strong>,{" "}
+            <strong>Inter-Pharmacy Near-Expiry B2B Cash Swaps</strong>,{" "}
+            <strong>GS1 Counterfeit &amp; CDSCO Recall Lock</strong>, and live
+            IoT cryo-vault telemetry.
           </p>
 
           <div className="fiber-divider max-w-md" />
 
           <div className="flex flex-wrap gap-2">
             {[
-              { icon: Cpu, label: "3D Spatial Digital Twin" },
-              { icon: Activity, label: "99.98% Cold-Chain SLA" },
-              { icon: Sparkles, label: "Live Doctor → Patient Rx" },
+              { icon: Lightbulb, label: "3D Smart-Shelf Pick-to-Light" },
+              { icon: ArrowRightLeft, label: "B2B Expiry Cash Swap" },
+              { icon: ShieldCheck, label: "GS1 & CDSCO Recall Shield" },
             ].map((chip) => {
               const Icon = chip.icon;
               return (
                 <span
                   key={chip.label}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 dark:border-white/15 bg-white/75 dark:bg-[#081224]/75 px-3 py-1.5 text-[11px] font-semibold text-slate-700 dark:text-slate-200 backdrop-blur-xl"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-violet-300/60 dark:border-white/15 bg-white/75 dark:bg-[#0D0724]/80 px-3 py-1.5 text-[11px] font-semibold text-slate-700 dark:text-fuchsia-100 backdrop-blur-xl"
                 >
-                  <Icon className="h-3.5 w-3.5 text-cyan-400" />
+                  <Icon className="h-3.5 w-3.5 text-fuchsia-400" />
                   {chip.label}
                 </span>
               );
             })}
           </div>
 
-          {/* 1-Click Instant Demo Access for All 3 Roles */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+          {/* 1-Click Instant Pharmacy Demo Launch */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
             <SpatialCard
-              onClick={() => !loading && handleDemoLogin("admin")}
-              glowColor="rgba(6, 182, 212, 0.3)"
-              className="p-3.5 border-teal-500/35 dark:border-cyan-400/35 group"
+              onClick={() => !loading && handleDemoLogin("owner")}
+              glowColor="rgba(236, 72, 153, 0.34)"
+              className="p-4 border-fuchsia-500/40 group"
             >
               <div className="flex items-center justify-between">
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-teal-400 to-cyan-500 text-slate-950">
-                  <ShieldCheck className="h-4 w-4" />
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-cyan-400 text-white">
+                  <ShieldCheck className="h-5 w-5" />
                 </span>
-                <ArrowRight className="h-3.5 w-3.5 text-cyan-400 transition-transform group-hover:translate-x-1" />
+                <ArrowRight className="h-4 w-4 text-fuchsia-400 transition-transform group-hover:translate-x-1" />
               </div>
-              <div className="mt-3 font-display text-xs font-bold text-slate-900 dark:text-white">
-                Demo Admin
+              <div className="mt-3.5 font-display text-sm font-bold text-slate-900 dark:text-white">
+                1-Click Chief Pharmacist / Owner
               </div>
-              <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
-                Full 6-Module OS
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                Full command access to 3D Shelves, B2B Swaps, Recall Shield &amp;
+                AI Analytics.
               </p>
             </SpatialCard>
 
             <SpatialCard
-              onClick={() => !loading && handleDemoLogin("doctor")}
-              glowColor="rgba(129, 140, 248, 0.3)"
-              className="p-3.5 border-indigo-500/35 group"
+              onClick={() => !loading && handleDemoLogin("manager")}
+              glowColor="rgba(34, 211, 238, 0.32)"
+              className="p-4 border-cyan-500/35 group"
             >
               <div className="flex items-center justify-between">
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-400 to-cyan-500 text-slate-950">
-                  <Stethoscope className="h-4 w-4" />
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-violet-500 text-slate-950">
+                  <Sparkles className="h-5 w-5" />
                 </span>
-                <ArrowRight className="h-3.5 w-3.5 text-indigo-400 transition-transform group-hover:translate-x-1" />
+                <ArrowRight className="h-4 w-4 text-cyan-400 transition-transform group-hover:translate-x-1" />
               </div>
-              <div className="mt-3 font-display text-xs font-bold text-slate-900 dark:text-white">
-                Demo Doctor
+              <div className="mt-3.5 font-display text-sm font-bold text-slate-900 dark:text-white">
+                1-Click Inventory Operations
               </div>
-              <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
-                Clinical &amp; Issue Rx
-              </p>
-            </SpatialCard>
-
-            <SpatialCard
-              onClick={() => !loading && handleDemoLogin("patient")}
-              glowColor="rgba(16, 185, 129, 0.3)"
-              className="p-3.5 border-emerald-500/35 group"
-            >
-              <div className="flex items-center justify-between">
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 text-slate-950">
-                  <UserCheck className="h-4 w-4" />
-                </span>
-                <ArrowRight className="h-3.5 w-3.5 text-emerald-400 transition-transform group-hover:translate-x-1" />
-              </div>
-              <div className="mt-3 font-display text-xs font-bold text-slate-900 dark:text-white">
-                Demo Patient
-              </div>
-              <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
-                QR Rx &amp; Dosage
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                Live counter pick-to-light drawer dispatch, FEFO queue &amp;
+                cold-chain vaults.
               </p>
             </SpatialCard>
           </div>
         </motion.div>
 
-        {/* Right Holographic Registration & Login Monolith */}
+        {/* Right Holographic Store Auth Monolith */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
@@ -317,30 +278,27 @@ export default function AuthPortal({
               <div>
                 <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">
                   {mode === "login"
-                    ? "Sign In to Pharminvin"
-                    : "Create New Account"}
+                    ? "Pharmacy Operator Sign In"
+                    : "Register New Pharmacy Hub"}
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  {mode === "login"
-                    ? "Role is automatically detected from your registered account"
-                    : "Register a new Patient, Doctor, or Pharmacist account"}
+                  Dedicated B2B Store &amp; Cold-Chain Vault Access
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1 rounded-full border border-cyan-500/35 bg-cyan-500/15 px-3 py-1 text-[11px] font-semibold text-teal-700 dark:text-cyan-300">
+              <span className="inline-flex items-center gap-1 rounded-full border border-fuchsia-400/40 bg-fuchsia-500/15 px-3 py-1 text-[11px] font-semibold text-fuchsia-700 dark:text-fuchsia-200">
                 <Sparkles className="h-3 w-3" />
-                Auth Live
+                Quantum OS
               </span>
             </div>
 
-            {/* Mode Tabs */}
-            <div className="grid grid-cols-2 rounded-xl bg-slate-100/90 dark:bg-slate-950/80 p-1 mb-5 border border-slate-200/70 dark:border-white/5">
+            <div className="grid grid-cols-2 rounded-xl bg-slate-100/90 dark:bg-[#070314]/85 p-1 mb-5 border border-slate-200/70 dark:border-white/10">
               <button
                 type="button"
                 onClick={() => switchMode("login")}
                 className={`rounded-lg py-2 text-xs font-semibold transition ${
                   mode === "login"
-                    ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm"
-                    : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                    ? "bg-white dark:bg-violet-950/90 text-slate-900 dark:text-white shadow-sm"
+                    : "text-slate-500 dark:text-slate-400"
                 }`}
               >
                 Sign In
@@ -350,161 +308,105 @@ export default function AuthPortal({
                 onClick={() => switchMode("signup")}
                 className={`rounded-lg py-2 text-xs font-semibold transition ${
                   mode === "signup"
-                    ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm"
-                    : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                    ? "bg-white dark:bg-violet-950/90 text-slate-900 dark:text-white shadow-sm"
+                    : "text-slate-500 dark:text-slate-400"
                 }`}
               >
-                Register Account
+                Register Store
               </button>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-3.5">
               {mode === "signup" && (
                 <>
-                  {/* 3-Way Role Selector */}
-                  <div>
-                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
-                      Register As
-                    </label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {(
-                        [
-                          { id: "patient", label: "Patient", icon: UserCheck },
-                          { id: "doctor", label: "Doctor", icon: Stethoscope },
-                          { id: "admin", label: "Pharmacist", icon: ShieldCheck },
-                        ] as const
-                      ).map((item) => {
-                        const Icon = item.icon;
-                        return (
-                          <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => setRole(item.id)}
-                            className={`flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2.5 text-xs font-semibold transition ${
-                              role === item.id
-                                ? "border-cyan-400 bg-cyan-500/15 text-teal-700 dark:text-cyan-200 shadow-[0_0_20px_-6px_rgba(6,182,212,0.45)]"
-                                : "border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400 hover:border-white/25"
-                            }`}
-                          >
-                            <Icon className="h-3.5 w-3.5" />
-                            {item.label}
-                          </button>
-                        );
-                      })}
-                    </div>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {(
+                      [
+                        { id: "owner", label: "Pharmacy Owner" },
+                        { id: "manager", label: "Inventory Manager" },
+                      ] as const
+                    ).map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setRole(item.id)}
+                        className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${
+                          role === item.id
+                            ? "border-fuchsia-400 bg-fuchsia-500/15 text-violet-800 dark:text-fuchsia-200"
+                            : "border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400"
+                        }`}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
                   </div>
 
-                  {/* Full Name + Role-Specific Field */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
-                        Full Name *
+                      <label className="block text-xs font-medium mb-1">
+                        Operator Full Name *
                       </label>
                       <input
                         type="text"
                         required
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
-                        placeholder={
-                          role === "doctor"
-                            ? "Dr. Ananya Nair"
-                            : role === "patient"
-                            ? "Riya Deshpande"
-                            : "Vikram Joshi"
-                        }
-                        className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-slate-950/75 px-3.5 py-2.5 text-sm focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
+                        placeholder="Tejas Auti"
+                        className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#070414]/80 px-3.5 py-2.5 text-sm focus:border-fuchsia-400 focus:outline-none"
                       />
                     </div>
-
-                    {role === "patient" ? (
-                      <div>
-                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
-                          Age (Years)
-                        </label>
-                        <input
-                          type="number"
-                          min={1}
-                          max={120}
-                          value={age}
-                          onChange={(e) => setAge(e.target.value)}
-                          placeholder="28"
-                          className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-slate-950/75 px-3.5 py-2.5 text-sm focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
-                        />
-                      </div>
-                    ) : (
-                      <div>
-                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
-                          {role === "doctor"
-                            ? "Medical License / MCI ID"
-                            : "Pharmacy License ID"}
-                        </label>
-                        <div className="relative">
-                          <input
-                            type="text"
-                            value={licenseId}
-                            onChange={(e) => setLicenseId(e.target.value)}
-                            placeholder={
-                              role === "doctor" ? "MCI-MH-90412" : "PHARM-2026-08"
-                            }
-                            className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-slate-950/75 px-3.5 py-2.5 pr-9 text-sm focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
-                          />
-                          <BadgeCheck className="absolute right-3 top-3 h-4 w-4 text-cyan-500/70" />
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {role !== "patient" && (
                     <div>
-                      <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
-                        {role === "doctor"
-                          ? "Hospital / Clinic Name"
-                          : "Pharmacy Hub / Facility Name"}
+                      <label className="block text-xs font-medium mb-1">
+                        Drug License No. (DL)
                       </label>
                       <div className="relative">
                         <input
                           type="text"
-                          value={facility}
-                          onChange={(e) => setFacility(e.target.value)}
-                          placeholder={
-                            role === "doctor"
-                              ? "Fortis Hospital, Navi Mumbai"
-                              : "Pharminvin Central Hub"
-                          }
-                          className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-slate-950/75 px-3.5 py-2.5 pr-9 text-sm focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
+                          value={licenseId}
+                          onChange={(e) => setLicenseId(e.target.value)}
+                          placeholder="DL-MH-MZ1-2026"
+                          className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#070414]/80 px-3.5 py-2.5 pr-9 text-sm focus:border-fuchsia-400 focus:outline-none"
                         />
-                        <Building2 className="absolute right-3 top-3 h-4 w-4 text-slate-400" />
+                        <BadgeCheck className="absolute right-3 top-3 h-4 w-4 text-fuchsia-400" />
                       </div>
                     </div>
-                  )}
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium mb-1">
+                      Pharmacy / Store Name
+                    </label>
+                    <div className="relative">
+                      <input
+                        type="text"
+                        value={facility}
+                        onChange={(e) => setFacility(e.target.value)}
+                        placeholder="Pharminvin Central — Navi Mumbai"
+                        className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#070414]/80 px-3.5 py-2.5 pr-9 text-sm focus:border-fuchsia-400 focus:outline-none"
+                      />
+                      <Building2 className="absolute right-3 top-3 h-4 w-4 text-slate-400" />
+                    </div>
+                  </div>
                 </>
               )}
 
-              {/* Email */}
               <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
-                  Email Address *
+                <label className="block text-xs font-medium mb-1">
+                  Work Email *
                 </label>
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@example.com"
-                  className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-slate-950/75 px-3.5 py-2.5 text-sm focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
+                  placeholder="owner@pharmacy.in"
+                  className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#070414]/80 px-3.5 py-2.5 text-sm focus:border-fuchsia-400 focus:outline-none"
                 />
               </div>
 
-              {/* Password + Confirm Password */}
-              <div
-                className={
-                  mode === "signup"
-                    ? "grid grid-cols-1 sm:grid-cols-2 gap-3"
-                    : ""
-                }
-              >
+              <div className={mode === "signup" ? "grid grid-cols-1 sm:grid-cols-2 gap-3" : ""}>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-medium mb-1">
                     Password *
                   </label>
                   <div className="relative">
@@ -515,26 +417,21 @@ export default function AuthPortal({
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Min 6 characters"
-                      className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-slate-950/75 px-3.5 py-2.5 pr-10 text-sm focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
+                      className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#070414]/80 px-3.5 py-2.5 pr-10 text-sm focus:border-fuchsia-400 focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
-                      className="absolute right-3 top-2.5 text-slate-400 hover:text-cyan-400"
-                      aria-label="Toggle password visibility"
+                      className="absolute right-3 top-2.5 text-slate-400 hover:text-fuchsia-400"
                     >
-                      {showPassword ? (
-                        <EyeOff className="h-4 w-4" />
-                      ) : (
-                        <Eye className="h-4 w-4" />
-                      )}
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
                   </div>
                 </div>
 
                 {mode === "signup" && (
                   <div>
-                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                    <label className="block text-xs font-medium mb-1">
                       Confirm Password *
                     </label>
                     <div className="relative">
@@ -545,7 +442,7 @@ export default function AuthPortal({
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         placeholder="Re-enter password"
-                        className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-slate-950/75 px-3.5 py-2.5 pr-9 text-sm focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
+                        className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#070414]/80 px-3.5 py-2.5 pr-9 text-sm focus:border-fuchsia-400 focus:outline-none"
                       />
                       <Lock className="absolute right-3 top-3 h-4 w-4 text-slate-400" />
                     </div>
@@ -554,14 +451,14 @@ export default function AuthPortal({
               </div>
 
               {error && (
-                <div className="flex items-start gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-600 dark:text-rose-300">
+                <div className="flex items-start gap-2 rounded-xl border border-rose-500/40 bg-rose-500/15 px-3.5 py-2.5 text-xs text-rose-600 dark:text-rose-200">
                   <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                   <span>{error}</span>
                 </div>
               )}
 
               {successMsg && (
-                <div className="flex items-start gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/15 px-3.5 py-2.5 text-xs text-emerald-700 dark:text-emerald-300">
+                <div className="flex items-start gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-2.5 text-xs text-emerald-700 dark:text-emerald-200">
                   <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
                   <span>{successMsg}</span>
                 </div>
@@ -570,52 +467,36 @@ export default function AuthPortal({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-teal-400 via-cyan-400 to-emerald-400 px-4 py-3 text-sm font-bold text-slate-950 shadow-glow-cyan transition hover:brightness-110 active:scale-[0.99] disabled:opacity-50"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-500 via-fuchsia-500 to-cyan-400 px-4 py-3 text-sm font-bold text-white shadow-[0_0_32px_-6px_rgba(236,72,153,0.65)] transition hover:brightness-110 disabled:opacity-50"
               >
                 {loading
-                  ? mode === "signup"
-                    ? "Creating Account..."
-                    : "Verifying Credentials..."
+                  ? "Connecting..."
                   : mode === "login"
-                  ? "Sign In & Launch Workspace"
-                  : `Register ${
-                      role === "doctor"
-                        ? "Doctor"
-                        : role === "admin"
-                        ? "Pharmacist"
-                        : "Patient"
-                    } Account`}
+                  ? "Sign In & Launch Command OS"
+                  : "Register Pharmacy & Enter OS"}
                 <ArrowRight className="h-4 w-4" />
               </button>
             </form>
 
-            {/* Quick-Fill Registered Accounts Bar (On Sign-In Tab) */}
             {mode === "login" && savedAccounts.length > 0 && (
               <div className="mt-5 pt-4 border-t border-slate-200/70 dark:border-white/10">
                 <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
-                  Registered Accounts (Tap to Auto-Fill Login)
+                  Registered Store Accounts (Tap to Auto-Fill)
                 </div>
                 <div className="flex flex-wrap gap-1.5">
-                  {savedAccounts.slice(0, 5).map((acc) => (
+                  {savedAccounts.slice(0, 4).map((acc) => (
                     <button
                       key={acc.email}
                       type="button"
-                      onClick={() => handleQuickFill(acc)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-white/5 px-2.5 py-1 text-[11px] text-slate-700 dark:text-slate-300 hover:border-cyan-400/50 transition"
+                      onClick={() => {
+                        setEmail(acc.email);
+                        setPassword(acc.password);
+                        setError(null);
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-white/5 px-2.5 py-1 text-[11px] text-slate-700 dark:text-slate-300 hover:border-fuchsia-400/60"
                     >
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full ${
-                          acc.role === "doctor"
-                            ? "bg-indigo-400"
-                            : acc.role === "admin"
-                            ? "bg-cyan-400"
-                            : "bg-emerald-400"
-                        }`}
-                      />
+                      <span className="h-1.5 w-1.5 rounded-full bg-fuchsia-400" />
                       <span className="font-semibold">{acc.fullName}</span>
-                      <span className="text-[10px] uppercase text-slate-400">
-                        ({acc.role})
-                      </span>
                     </button>
                   ))}
                 </div>
