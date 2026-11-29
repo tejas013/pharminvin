@@ -14,16 +14,14 @@ export interface StoredAccount extends AuthUser {
   createdAt: string;
 }
 
-export type BatchStatus = "active" | "quarantined" | "depleted" | "swapped";
+export type BatchStatus = "active" | "quarantined" | "depleted" | "rescued";
 export type StockVelocity = "fast" | "medium" | "slow";
-export type CdscoStatus = "verified" | "recall_alert";
 
 export interface InventoryBatch {
   id: string;
   batchId: string;
   name: string;
   genericName: string;
-  saltGroup: string;
   manufacturer: string;
   category:
     | "Biologics & Insulin"
@@ -41,26 +39,15 @@ export interface InventoryBatch {
   marginPercent: number;
   shelfZoneId: string;
   shelfZoneLabel: string;
-  drawerCode: string; // e.g., R1-A02
-  rackBay: "Rack Alpha (Fast)" | "Rack Beta (Ambient)" | "Cryo-Bay Gamma";
-  gs1Hash: string;
-  cdscoStatus: CdscoStatus;
+  // Exclusive Pharminvin Columns No Other Pharmacy App Has
+  drawerCode: string; // e.g. "R1-D2"
+  walkMeters: number; // Pick-to-Light walk distance from counter
+  potencyPercent: number; // Real-time Molecular Potency % (MKT Kinetic Score)
+  gs1Hash: string; // Blockchain / GS1 Anti-Counterfeit Verification Hash
+  recallStatus: "verified" | "recalled"; // Live CDSCO NSQ Recall Lock
+  moleculeTwin: string; // High-margin bioequivalent substitute in stock
   status: BatchStatus;
   velocity: StockVelocity;
-}
-
-export interface SwapOpportunity {
-  id: string;
-  batchId: string;
-  medicineName: string;
-  partnerPharmacy: string;
-  location: string;
-  distanceKm: number;
-  demandSpikePercent: number;
-  unitsRequested: number;
-  recoveryPercent: number;
-  estimatedRecoveryInr: number;
-  status: "ready" | "liquidated";
 }
 
 export interface TelemetryPoint {
