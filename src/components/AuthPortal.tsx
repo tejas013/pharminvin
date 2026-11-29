@@ -3,20 +3,21 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
+  Activity,
   AlertCircle,
   ArrowRight,
-  ArrowRightLeft,
   BadgeCheck,
   Building2,
   CheckCircle2,
+  Cpu,
   Eye,
   EyeOff,
-  Lightbulb,
   Lock,
   Moon,
   ShieldCheck,
   Sparkles,
   Sun,
+  Zap,
 } from "lucide-react";
 import BrandLogo from "./BrandLogo";
 import SpatialCard from "./SpatialCard";
@@ -38,7 +39,7 @@ export default function AuthPortal({
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [role, setRole] = useState<UserRole>("owner");
   const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("owner@pharminvin.ai");
+  const [email, setEmail] = useState("chief@pharminvin.ai");
   const [password, setPassword] = useState("Pharminvin@2026");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [facility, setFacility] = useState("");
@@ -78,7 +79,7 @@ export default function AuthPortal({
 
     if (mode === "signup") {
       if (fullName.trim().length < 2) {
-        setError("Please enter your full name.");
+        setError("Please enter operator full name.");
         return;
       }
       if (password.length < 6) {
@@ -93,6 +94,7 @@ export default function AuthPortal({
 
     setLoading(true);
     try {
+      const clientAccounts = getStoredAccounts();
       const res = await fetch("/api/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -104,22 +106,24 @@ export default function AuthPortal({
           role,
           facility: facility.trim(),
           licenseId: licenseId.trim(),
-          clientAccounts: getStoredAccounts(),
+          clientAccounts,
         }),
       });
-
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Authentication failed.");
 
       if (mode === "signup" && data.account) {
-        setSavedAccounts(saveStoredAccount(data.account as StoredAccount));
-        setSuccessMsg(`Store onboarded for ${data.user.fullName}! Launching OS...`);
+        const updated = saveStoredAccount(data.account as StoredAccount);
+        setSavedAccounts(updated);
+        setSuccessMsg(
+          `Store registered for ${data.user.fullName}! Booting Quantum Command OS...`
+        );
         setTimeout(() => onLogin(data.user as AuthUser), 600);
       } else {
         onLogin(data.user as AuthUser);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Authentication failed.");
+      setError(err instanceof Error ? err.message : "Authentication error.");
     } finally {
       setLoading(false);
     }
@@ -135,10 +139,10 @@ export default function AuthPortal({
         body: JSON.stringify({ mode: "demo", role: demoRole }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Demo launch failed");
+      if (!res.ok) throw new Error(data.error || "Demo launch failed.");
       onLogin(data.user as AuthUser);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Demo launch failed");
+      setError(err instanceof Error ? err.message : "Demo launch failed.");
     } finally {
       setLoading(false);
     }
@@ -153,19 +157,19 @@ export default function AuthPortal({
       <CyberBackground isDark={isDark} variant="hero" />
 
       <div className="absolute top-5 inset-x-5 sm:inset-x-8 z-20 flex items-center justify-between">
-        <div className="hidden sm:inline-flex items-center gap-2 rounded-full border border-violet-400/30 bg-white/70 dark:bg-[#0B061E]/75 backdrop-blur-xl px-4 py-1.5 text-[11px] font-semibold text-violet-900 dark:text-fuchsia-200">
-          <span className="h-2 w-2 rounded-full bg-fuchsia-400 animate-pulse" />
-          AUTONOMOUS PHARMACY INVENTORY OS · QUANTUM EDITION v4.0
+        <div className="hidden sm:inline-flex items-center gap-2 rounded-full border border-violet-400/30 bg-white/70 dark:bg-[#0B071D]/75 backdrop-blur-xl px-4 py-1.5 text-[11px] font-semibold text-slate-700 dark:text-cyan-200">
+          <span className="h-2 w-2 rounded-full bg-cyan-400 animate-pulse" />
+          Quantum Pharmacy Intelligence · 3D Pick-to-Light · B2B Expiry Rescue
         </div>
 
         <button
           onClick={onToggleTheme}
-          className="ml-auto glass-card flex items-center gap-2 px-3.5 py-2 text-xs font-semibold hover:border-fuchsia-400/50"
+          className="ml-auto glass-card flex items-center gap-2 px-3.5 py-2 text-xs font-semibold hover:border-cyan-400/50"
         >
           {isDark ? (
             <>
               <Sun className="h-4 w-4 text-amber-300" />
-              <span>Daylight Mode</span>
+              <span>Pearl Light</span>
             </>
           ) : (
             <>
@@ -176,91 +180,88 @@ export default function AuthPortal({
         </button>
       </div>
 
-      <div className="relative z-10 grid w-full max-w-6xl grid-cols-1 gap-10 lg:grid-cols-12 items-center pt-14 sm:pt-6">
-        {/* Left Hero */}
+      <div className="relative z-10 grid w-full max-w-6xl grid-cols-1 gap-10 lg:grid-cols-12 items-center pt-14 sm:pt-4">
+        {/* Left Hero Pitch */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
           className="lg:col-span-6 space-y-6"
         >
-          <BrandLogo size={54} subtitle="NEXT-GEN PHARMACY COMMAND OS" />
+          <BrandLogo size={54} subtitle="AUTONOMOUS PHARMACY INTELLIGENCE" />
 
           <h1 className="font-display text-4xl sm:text-5xl xl:text-[54px] font-bold tracking-tight leading-[1.03] text-slate-900 dark:text-white">
-            Beyond Drawer Tracking.{" "}
-            <span className="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-300 bg-clip-text text-transparent">
-              Zero-Waste Profit Protection.
+            Beyond Pharmacy ERPs.{" "}
+            <span className="bg-gradient-to-r from-violet-400 via-cyan-300 to-amber-300 bg-clip-text text-transparent">
+              Zero-Loss 3D Stock Intelligence.
             </span>
           </h1>
 
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300/90 leading-relaxed max-w-xl">
-            Built exclusively for smart pharmacies: interactive{" "}
-            <strong>3D Pick-to-Light Smart Shelves</strong>,{" "}
-            <strong>Inter-Pharmacy Near-Expiry B2B Cash Swaps</strong>,{" "}
-            <strong>GS1 Counterfeit &amp; CDSCO Recall Lock</strong>, and live
-            IoT cryo-vault telemetry.
+            Track live <strong>Molecular Potency %</strong>, locate drugs inside
+            a <strong>3D Pick-to-Light Drawer Twin</strong>, freeze CDSCO recalls
+            instantly, and recover 84% of near-expiry capital through our{" "}
+            <strong>B2B Inter-Pharmacy Swap Exchange</strong>.
           </p>
 
           <div className="fiber-divider max-w-md" />
 
           <div className="flex flex-wrap gap-2">
             {[
-              { icon: Lightbulb, label: "3D Smart-Shelf Pick-to-Light" },
-              { icon: ArrowRightLeft, label: "B2B Expiry Cash Swap" },
-              { icon: ShieldCheck, label: "GS1 & CDSCO Recall Shield" },
+              { icon: Cpu, label: "3D Pick-to-Light Drawers" },
+              { icon: Activity, label: "Live MKT Potency % Score" },
+              { icon: Zap, label: "B2B Expiry Capital Rescue" },
             ].map((chip) => {
               const Icon = chip.icon;
               return (
                 <span
                   key={chip.label}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-violet-300/60 dark:border-white/15 bg-white/75 dark:bg-[#0D0724]/80 px-3 py-1.5 text-[11px] font-semibold text-slate-700 dark:text-fuchsia-100 backdrop-blur-xl"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-violet-400/25 bg-white/75 dark:bg-[#0B071D]/80 px-3 py-1.5 text-[11px] font-semibold text-slate-700 dark:text-slate-200 backdrop-blur-xl"
                 >
-                  <Icon className="h-3.5 w-3.5 text-fuchsia-400" />
+                  <Icon className="h-3.5 w-3.5 text-cyan-400" />
                   {chip.label}
                 </span>
               );
             })}
           </div>
 
-          {/* 1-Click Instant Pharmacy Demo Launch */}
+          {/* 1-Click Instant Command Launchers */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
             <SpatialCard
               onClick={() => !loading && handleDemoLogin("owner")}
-              glowColor="rgba(236, 72, 153, 0.34)"
-              className="p-4 border-fuchsia-500/40 group"
+              glowColor="rgba(139, 92, 246, 0.35)"
+              className="p-4 border-violet-400/40 group"
             >
               <div className="flex items-center justify-between">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-cyan-400 text-white">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 text-slate-950">
                   <ShieldCheck className="h-5 w-5" />
                 </span>
-                <ArrowRight className="h-4 w-4 text-fuchsia-400 transition-transform group-hover:translate-x-1" />
+                <ArrowRight className="h-4 w-4 text-cyan-300 transition-transform group-hover:translate-x-1" />
               </div>
               <div className="mt-3.5 font-display text-sm font-bold text-slate-900 dark:text-white">
-                1-Click Chief Pharmacist / Owner
+                1-Click Chief Pharmacist Demo
               </div>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                Full command access to 3D Shelves, B2B Swaps, Recall Shield &amp;
-                AI Analytics.
+                Full 3D Drawer Twin, MKT Potency, CDSCO Lock &amp; B2B Rescue.
               </p>
             </SpatialCard>
 
             <SpatialCard
               onClick={() => !loading && handleDemoLogin("manager")}
-              glowColor="rgba(34, 211, 238, 0.32)"
-              className="p-4 border-cyan-500/35 group"
+              glowColor="rgba(0, 240, 255, 0.3)"
+              className="p-4 border-cyan-400/35 group"
             >
               <div className="flex items-center justify-between">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-violet-500 text-slate-950">
-                  <Sparkles className="h-5 w-5" />
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-amber-400 text-slate-950">
+                  <Zap className="h-5 w-5" />
                 </span>
-                <ArrowRight className="h-4 w-4 text-cyan-400 transition-transform group-hover:translate-x-1" />
+                <ArrowRight className="h-4 w-4 text-amber-300 transition-transform group-hover:translate-x-1" />
               </div>
               <div className="mt-3.5 font-display text-sm font-bold text-slate-900 dark:text-white">
-                1-Click Inventory Operations
+                1-Click Inventory Ops Lead
               </div>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                Live counter pick-to-light drawer dispatch, FEFO queue &amp;
-                cold-chain vaults.
+                FEFO Dispatch, Cold-Chain Telemetry &amp; Outbreak Surge AI.
               </p>
             </SpatialCard>
           </div>
@@ -278,26 +279,26 @@ export default function AuthPortal({
               <div>
                 <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">
                   {mode === "login"
-                    ? "Pharmacy Operator Sign In"
-                    : "Register New Pharmacy Hub"}
+                    ? "Pharmacy Command Login"
+                    : "Register Pharmacy Store"}
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Dedicated B2B Store &amp; Cold-Chain Vault Access
+                  Multi-Store Operator Authentication · Zero-Lag Persistence
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1 rounded-full border border-fuchsia-400/40 bg-fuchsia-500/15 px-3 py-1 text-[11px] font-semibold text-fuchsia-700 dark:text-fuchsia-200">
+              <span className="inline-flex items-center gap-1 rounded-full border border-violet-400/40 bg-violet-500/15 px-3 py-1 text-[11px] font-semibold text-violet-700 dark:text-cyan-300">
                 <Sparkles className="h-3 w-3" />
-                Quantum OS
+                Quantum v4.0
               </span>
             </div>
 
-            <div className="grid grid-cols-2 rounded-xl bg-slate-100/90 dark:bg-[#070314]/85 p-1 mb-5 border border-slate-200/70 dark:border-white/10">
+            <div className="grid grid-cols-2 rounded-xl bg-slate-100/90 dark:bg-[#050312]/90 p-1 mb-5 border border-violet-500/20">
               <button
                 type="button"
                 onClick={() => switchMode("login")}
                 className={`rounded-lg py-2 text-xs font-semibold transition ${
                   mode === "login"
-                    ? "bg-white dark:bg-violet-950/90 text-slate-900 dark:text-white shadow-sm"
+                    ? "bg-white dark:bg-violet-600/35 text-slate-900 dark:text-white shadow-sm"
                     : "text-slate-500 dark:text-slate-400"
                 }`}
               >
@@ -308,7 +309,7 @@ export default function AuthPortal({
                 onClick={() => switchMode("signup")}
                 className={`rounded-lg py-2 text-xs font-semibold transition ${
                   mode === "signup"
-                    ? "bg-white dark:bg-violet-950/90 text-slate-900 dark:text-white shadow-sm"
+                    ? "bg-white dark:bg-violet-600/35 text-slate-900 dark:text-white shadow-sm"
                     : "text-slate-500 dark:text-slate-400"
                 }`}
               >
@@ -322,17 +323,17 @@ export default function AuthPortal({
                   <div className="grid grid-cols-2 gap-2.5">
                     {(
                       [
-                        { id: "owner", label: "Pharmacy Owner" },
-                        { id: "manager", label: "Inventory Manager" },
+                        { id: "owner", label: "Chief Pharmacist / Owner" },
+                        { id: "manager", label: "Inventory Ops Lead" },
                       ] as const
                     ).map((item) => (
                       <button
                         key={item.id}
                         type="button"
                         onClick={() => setRole(item.id)}
-                        className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${
+                        className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                           role === item.id
-                            ? "border-fuchsia-400 bg-fuchsia-500/15 text-violet-800 dark:text-fuchsia-200"
+                            ? "border-cyan-400 bg-violet-500/20 text-violet-800 dark:text-cyan-200"
                             : "border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400"
                         }`}
                       >
@@ -344,7 +345,7 @@ export default function AuthPortal({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-medium mb-1">
-                        Operator Full Name *
+                        Operator Name *
                       </label>
                       <input
                         type="text"
@@ -352,37 +353,37 @@ export default function AuthPortal({
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder="Tejas Auti"
-                        className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#070414]/80 px-3.5 py-2.5 text-sm focus:border-fuchsia-400 focus:outline-none"
+                        className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#050312]/80 px-3.5 py-2.5 text-sm focus:border-cyan-400 focus:outline-none"
                       />
                     </div>
                     <div>
                       <label className="block text-xs font-medium mb-1">
-                        Drug License No. (DL)
+                        CDSCO / Drug License No.
                       </label>
                       <div className="relative">
                         <input
                           type="text"
                           value={licenseId}
                           onChange={(e) => setLicenseId(e.target.value)}
-                          placeholder="DL-MH-MZ1-2026"
-                          className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#070414]/80 px-3.5 py-2.5 pr-9 text-sm focus:border-fuchsia-400 focus:outline-none"
+                          placeholder="MH-NV-2026-841"
+                          className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#050312]/80 px-3.5 py-2.5 pr-9 text-sm focus:border-cyan-400 focus:outline-none"
                         />
-                        <BadgeCheck className="absolute right-3 top-3 h-4 w-4 text-fuchsia-400" />
+                        <BadgeCheck className="absolute right-3 top-3 h-4 w-4 text-cyan-400" />
                       </div>
                     </div>
                   </div>
 
                   <div>
                     <label className="block text-xs font-medium mb-1">
-                      Pharmacy / Store Name
+                      Pharmacy / Store Hub Name
                     </label>
                     <div className="relative">
                       <input
                         type="text"
                         value={facility}
                         onChange={(e) => setFacility(e.target.value)}
-                        placeholder="Pharminvin Central — Navi Mumbai"
-                        className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#070414]/80 px-3.5 py-2.5 pr-9 text-sm focus:border-fuchsia-400 focus:outline-none"
+                        placeholder="Pharminvin Central Store — Ghansoli"
+                        className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#050312]/80 px-3.5 py-2.5 pr-9 text-sm focus:border-cyan-400 focus:outline-none"
                       />
                       <Building2 className="absolute right-3 top-3 h-4 w-4 text-slate-400" />
                     </div>
@@ -399,8 +400,8 @@ export default function AuthPortal({
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="owner@pharmacy.in"
-                  className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#070414]/80 px-3.5 py-2.5 text-sm focus:border-fuchsia-400 focus:outline-none"
+                  placeholder="chief@pharminvin.ai"
+                  className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#050312]/80 px-3.5 py-2.5 text-sm focus:border-cyan-400 focus:outline-none"
                 />
               </div>
 
@@ -417,12 +418,12 @@ export default function AuthPortal({
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Min 6 characters"
-                      className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#070414]/80 px-3.5 py-2.5 pr-10 text-sm focus:border-fuchsia-400 focus:outline-none"
+                      className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#050312]/80 px-3.5 py-2.5 pr-10 text-sm focus:border-cyan-400 focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
-                      className="absolute right-3 top-2.5 text-slate-400 hover:text-fuchsia-400"
+                      className="absolute right-3 top-2.5 text-slate-400 hover:text-cyan-400"
                     >
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
@@ -442,7 +443,7 @@ export default function AuthPortal({
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         placeholder="Re-enter password"
-                        className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#070414]/80 px-3.5 py-2.5 pr-9 text-sm focus:border-fuchsia-400 focus:outline-none"
+                        className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#050312]/80 px-3.5 py-2.5 pr-9 text-sm focus:border-cyan-400 focus:outline-none"
                       />
                       <Lock className="absolute right-3 top-3 h-4 w-4 text-slate-400" />
                     </div>
@@ -467,13 +468,13 @@ export default function AuthPortal({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-500 via-fuchsia-500 to-cyan-400 px-4 py-3 text-sm font-bold text-white shadow-[0_0_32px_-6px_rgba(236,72,153,0.65)] transition hover:brightness-110 disabled:opacity-50"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-500 via-cyan-400 to-amber-400 px-4 py-3 text-sm font-bold text-slate-950 transition hover:brightness-110 disabled:opacity-50"
               >
                 {loading
                   ? "Connecting..."
                   : mode === "login"
-                  ? "Sign In & Launch Command OS"
-                  : "Register Pharmacy & Enter OS"}
+                  ? "Launch Quantum Command Center"
+                  : "Register & Enter Command Center"}
                 <ArrowRight className="h-4 w-4" />
               </button>
             </form>
@@ -481,7 +482,7 @@ export default function AuthPortal({
             {mode === "login" && savedAccounts.length > 0 && (
               <div className="mt-5 pt-4 border-t border-slate-200/70 dark:border-white/10">
                 <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
-                  Registered Store Accounts (Tap to Auto-Fill)
+                  Registered Store Operators (Tap to Auto-Fill)
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {savedAccounts.slice(0, 4).map((acc) => (
@@ -493,9 +494,9 @@ export default function AuthPortal({
                         setPassword(acc.password);
                         setError(null);
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-white/5 px-2.5 py-1 text-[11px] text-slate-700 dark:text-slate-300 hover:border-fuchsia-400/60"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-violet-400/25 bg-slate-100/80 dark:bg-white/5 px-2.5 py-1 text-[11px] text-slate-700 dark:text-slate-200 hover:border-cyan-400 transition"
                     >
-                      <span className="h-1.5 w-1.5 rounded-full bg-fuchsia-400" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
                       <span className="font-semibold">{acc.fullName}</span>
                     </button>
                   ))}
