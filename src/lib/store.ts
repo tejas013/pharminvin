@@ -19,17 +19,17 @@ interface ServerStore {
 }
 
 const globalForStore = globalThis as unknown as {
-  __pharminvinStoreV4?: ServerStore;
+  __pharminvinStoreV3?: ServerStore;
 };
 
 export function getServerStore(): ServerStore {
-  if (!globalForStore.__pharminvinStoreV4) {
-    globalForStore.__pharminvinStoreV4 = {
+  if (!globalForStore.__pharminvinStoreV3) {
+    globalForStore.__pharminvinStoreV3 = {
       inventory: getInitialInventory(),
       storageZones: getInitialStorageZones(),
       suppliers: getInitialSuppliers(),
       orders: getInitialOrders(),
     };
   }
-  return globalForStore.__pharminvinStoreV4;
+  return globalForStore.__pharminvinStoreV3;
 }
