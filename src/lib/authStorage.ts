@@ -1,26 +1,26 @@
 import { StoredAccount } from "@/types/pharminvin";
 
-export const USERS_STORAGE_KEY = "pharminvin_ops_registry_v4";
+export const USERS_STORAGE_KEY = "pharminvin_operators_v3";
 
 export const DEFAULT_ACCOUNTS: StoredAccount[] = [
   {
-    id: "ops-owner-01",
-    email: "owner@pharminvin.ai",
+    id: "op-owner-01",
+    email: "chief@pharminvin.ai",
     password: "Pharminvin@2026",
-    fullName: "Rohan Sharma, PharmD",
+    fullName: "Rohan Sharma",
     role: "owner",
     facility: "Pharminvin Flagship Hub — Navi Mumbai",
-    licenseId: "DL-MH-MZ1-2026-441",
+    licenseId: "CDSCO-MH-2026-8841",
     createdAt: "2026-01-01T00:00:00.000Z",
   },
   {
-    id: "ops-manager-01",
-    email: "inventory@pharminvin.ai",
-    password: "Manager@2026",
-    fullName: "Siddharth Verma",
+    id: "op-mgr-01",
+    email: "ops@pharminvin.ai",
+    password: "OpsManager@2026",
+    fullName: "Priya Deshmukh",
     role: "manager",
-    facility: "Pharminvin Cold-Chain Vault — Turbhe",
-    licenseId: "OPS-MH-90812",
+    facility: "Pharminvin Cold-Chain Fulfillment Wing",
+    licenseId: "GDP-INV-2026-4410",
     createdAt: "2026-01-01T00:00:00.000Z",
   },
 ];
@@ -35,6 +35,7 @@ export function getStoredAccounts(): StoredAccount[] {
     }
     const parsed = JSON.parse(raw) as StoredAccount[];
     if (!Array.isArray(parsed) || parsed.length === 0) return DEFAULT_ACCOUNTS;
+
     const merged = [...parsed];
     for (const def of DEFAULT_ACCOUNTS) {
       if (!merged.some((u) => u.email.toLowerCase() === def.email.toLowerCase())) {
@@ -57,7 +58,7 @@ export function saveStoredAccount(newAccount: StoredAccount): StoredAccount[] {
     try {
       localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(updated));
     } catch {
-      // Ignore storage quota errors
+      // Ignore quota errors
     }
   }
   return updated;
