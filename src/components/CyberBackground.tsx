@@ -7,12 +7,10 @@ interface CyberBackgroundProps {
   variant?: "hero" | "workspace";
 }
 
-interface NeuralNode {
+interface StarParticle {
   x: number;
   y: number;
-  z: number; // Depth layer: 0.35 (far/blurred) to 1.4 (near)
-  vx: number;
-  vy: number;
+  z: number;
   color: string;
 }
 
@@ -31,15 +29,15 @@ export default function CyberBackground({
 
     let animId = 0;
     let time = 0;
-    let width = window.innerWidth;
-    let height = window.innerHeight;
+    let w = window.innerWidth;
+    let h = window.innerHeight;
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
@@ -47,129 +45,150 @@ export default function CyberBackground({
     window.addEventListener("resize", resize);
 
     const onMouseMove = (e: MouseEvent) => {
-      mouseRef.current.tx = (e.clientX / width - 0.5) * 32;
-      mouseRef.current.ty = (e.clientY / height - 0.5) * 24;
+      mouseRef.current.tx = (e.clientX / w - 0.5) * 90;
+      mouseRef.current.ty = (e.clientY / h - 0.5) * 65;
     };
     window.addEventListener("mousemove", onMouseMove);
 
-    const palette = isDark
-      ? ["#06B6D4", "#0D9488", "#10B981", "#818CF8"]
-      : ["#0891B2", "#0D9488", "#059669", "#6366F1"];
-
-    const nodeCount = variant === "hero" ? 44 : 28;
-    const nodes: NeuralNode[] = Array.from({ length: nodeCount }, (_, i) => ({
-      x: ((i * 197) % 1000) / 1000 * width,
-      y: ((i * 353) % 1000) / 1000 * height,
-      z: 0.4 + ((i * 73) % 100) / 100,
-      vx: (((i % 7) - 3) * 0.11) || 0.08,
-      vy: (((i % 5) - 2) * 0.09) || -0.07,
-      color: palette[i % palette.length],
+    const colors = ["#8B5CF6", "#EC4899", "#22D3EE", "#F59E0B"];
+    const starCount = variant === "hero" ? 85 : 48;
+    const stars: StarParticle[] = Array.from({ length: starCount }, (_, i) => ({
+      x: (((i * 271) % 2000) - 1000) * 0.9,
+      y: (((i * 439) % 2000) - 1000) * 0.65,
+      z: ((i * 83) % 1000) + 60,
+      color: colors[i % colors.length],
     }));
 
     const render = () => {
-      time += 0.008;
-      mouseRef.current.x += (mouseRef.current.tx - mouseRef.current.x) * 0.04;
-      mouseRef.current.y += (mouseRef.current.ty - mouseRef.current.y) * 0.04;
+      time += 0.012;
+      mouseRef.current.x += (mouseRef.current.tx - mouseRef.current.x) * 0.045;
+      mouseRef.current.y += (mouseRef.current.ty - mouseRef.current.y) * 0.045;
 
-      ctx.clearRect(0, 0, width, height);
+      ctx.clearRect(0, 0, w, h);
 
-      const mx = mouseRef.current.x;
-      const my = mouseRef.current.y;
+      // Mouse-reactive 3D vanishing point
+      const vx = w * 0.5 + mouseRef.current.x * 1.1;
+      const vy = h * (variant === "hero" ? 0.48 : 0.44) + mouseRef.current.y * 0.9;
+      const maxDim = Math.max(w, h);
+      const intensity = variant === "hero" ? 1 : 0.58;
 
-      // 1. Flowing 3D Neural Data Splines (Iridescent Waves)
-      const splineCount = variant === "hero" ? 4 : 2;
-      for (let s = 0; s < splineCount; s++) {
+      // 1. CONTINUOUS 3D INFINITE HEXAGONAL WARP TUNNEL (Optical Depth Illusion)
+      const ringCount = 16;
+      const speed = 0.24;
+
+      for (let i = 0; i < ringCount; i++) {
+        // Depth loops seamlessly from 0 (far center) to 1 (closest to viewer)
+        const rawDepth = ((i / ringCount) + time * speed) % 1;
+        const eased = Math.pow(rawDepth, 2.35);
+        const radius = eased * maxDim * 0.82;
+        if (radius < 6) continue;
+
+        // Subtle counter-twist creates hypnotic 3D spiral illusion
+        const twist = rawDepth * 1.15 + Math.sin(time * 0.55) * 0.35;
+        const sides = 8;
+
         ctx.beginPath();
-        const baseY = height * (0.28 + s * 0.18) + my * (0.35 + s * 0.15);
-        for (let x = -40; x <= width + 40; x += 24) {
-          const wave1 = Math.sin(x * 0.0028 + time * (1.2 + s * 0.25) + s * 1.4) * (44 + s * 14);
-          const wave2 = Math.cos(x * 0.0052 - time * 0.9 + s) * 18;
-          const y = baseY + wave1 + wave2;
-          if (x === -40) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+        for (let s = 0; s <= sides; s++) {
+          const angle = (s / sides) * Math.PI * 2 + twist;
+          const px = vx + Math.cos(angle) * radius * 1.18;
+          const py = vy + Math.sin(angle) * radius * 0.78;
+          if (s === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
         }
 
-        const grad = ctx.createLinearGradient(0, 0, width, 0);
-        grad.addColorStop(0, "rgba(6, 182, 212, 0)");
-        grad.addColorStop(
-          0.3,
-          isDark ? "rgba(6, 182, 212, 0.22)" : "rgba(6, 182, 212, 0.15)"
-        );
-        grad.addColorStop(
-          0.65,
-          isDark ? "rgba(16, 185, 129, 0.22)" : "rgba(13, 148, 136, 0.14)"
-        );
-        grad.addColorStop(1, "rgba(129, 140, 248, 0)");
+        const alpha =
+          Math.sin(rawDepth * Math.PI) * (isDark ? 0.34 : 0.18) * intensity;
+        const hueMix = i % 3;
+        const strokeColor =
+          hueMix === 0
+            ? `rgba(139, 92, 246, ${alpha.toFixed(3)})`
+            : hueMix === 1
+            ? `rgba(236, 72, 153, ${alpha.toFixed(3)})`
+            : `rgba(34, 211, 238, ${alpha.toFixed(3)})`;
 
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = s === 0 ? 1.8 : 1.1;
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = 0.8 + eased * 1.6;
         ctx.stroke();
-
-        // Traveling Glowing Photon Packet along each spline
-        const photonX = ((time * (120 + s * 35) + s * 320) % (width + 180)) - 90;
-        const pY =
-          baseY +
-          Math.sin(photonX * 0.0028 + time * (1.2 + s * 0.25) + s * 1.4) * (44 + s * 14) +
-          Math.cos(photonX * 0.0052 - time * 0.9 + s) * 18;
-
-        const pGlow = ctx.createRadialGradient(photonX, pY, 0, photonX, pY, 16);
-        pGlow.addColorStop(0, isDark ? "rgba(236, 254, 255, 0.95)" : "rgba(6, 182, 212, 0.85)");
-        pGlow.addColorStop(0.35, "rgba(6, 182, 212, 0.45)");
-        pGlow.addColorStop(1, "rgba(6, 182, 212, 0)");
-        ctx.fillStyle = pGlow;
-        ctx.beginPath();
-        ctx.arc(photonX, pY, 16, 0, Math.PI * 2);
-        ctx.fill();
       }
 
-      // 2. Neural Geometry Network with Depth-of-Field Glow
-      for (let i = 0; i < nodes.length; i++) {
-        const n = nodes[i];
-        n.x += n.vx * n.z;
-        n.y += n.vy * n.z;
+      // 2. PERSPECTIVE TUNNEL CONVERGENCE RIBS (Infinite Architectural Corridor)
+      const ribCount = 8;
+      for (let r = 0; r < ribCount; r++) {
+        const angle = (r / ribCount) * Math.PI * 2 + Math.sin(time * 0.55) * 0.35;
+        const endX = vx + Math.cos(angle) * maxDim * 0.9;
+        const endY = vy + Math.sin(angle) * maxDim * 0.65;
+        const grad = ctx.createLinearGradient(vx, vy, endX, endY);
+        grad.addColorStop(0, "rgba(139, 92, 246, 0)");
+        grad.addColorStop(
+          0.4,
+          `rgba(139, 92, 246, ${(isDark ? 0.14 : 0.08) * intensity})`
+        );
+        grad.addColorStop(
+          1,
+          `rgba(34, 211, 238, ${(isDark ? 0.2 : 0.1) * intensity})`
+        );
+        ctx.beginPath();
+        ctx.moveTo(vx, vy);
+        ctx.lineTo(endX, endY);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
 
-        if (n.x < -30) n.x = width + 30;
-        if (n.x > width + 30) n.x = -30;
-        if (n.y < -30) n.y = height + 30;
-        if (n.y > height + 30) n.y = -30;
+      // 3. KINETIC 3D MOIRÉ INTERFERENCE WAVE RIBBONS (Bottom Spatial Terrain)
+      const waveLines = variant === "hero" ? 6 : 4;
+      for (let l = 0; l < waveLines; l++) {
+        ctx.beginPath();
+        const baseY = h * (0.72 + l * 0.048);
+        for (let x = -20; x <= w + 20; x += 18) {
+          const yOffset =
+            Math.sin(x * 0.0045 + time * 1.6 + l * 0.65) * (20 + l * 4) +
+            Math.cos(x * 0.009 - time * 1.1 + l * 0.9) * 10;
+          const y = baseY + yOffset;
+          if (x === -20) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        const waveAlpha = (isDark ? 0.22 : 0.12) * intensity;
+        const waveGrad = ctx.createLinearGradient(0, 0, w, 0);
+        waveGrad.addColorStop(0, "rgba(139, 92, 246, 0)");
+        waveGrad.addColorStop(0.28, `rgba(139, 92, 246, ${waveAlpha})`);
+        waveGrad.addColorStop(0.55, `rgba(236, 72, 153, ${waveAlpha})`);
+        waveGrad.addColorStop(0.8, `rgba(34, 211, 238, ${waveAlpha})`);
+        waveGrad.addColorStop(1, "rgba(34, 211, 238, 0)");
+        ctx.strokeStyle = waveGrad;
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+      }
 
-        const px = n.x + mx * n.z;
-        const py = n.y + my * n.z;
-
-        // Connect nearby neural nodes
-        for (let j = i + 1; j < nodes.length; j++) {
-          const m = nodes[j];
-          const mx2 = m.x + mx * m.z;
-          const my2 = m.y + my * m.z;
-          const dist = Math.hypot(px - mx2, py - my2);
-          const maxDist = variant === "hero" ? 165 : 140;
-
-          if (dist < maxDist) {
-            const alpha = (1 - dist / maxDist) * (isDark ? 0.2 : 0.12);
-            ctx.beginPath();
-            ctx.moveTo(px, py);
-            ctx.lineTo(mx2, my2);
-            ctx.strokeStyle = `rgba(6, 182, 212, ${alpha.toFixed(3)})`;
-            ctx.lineWidth = 0.8;
-            ctx.stroke();
-          }
+      // 4. HYPER-SPEED 3D STARFIELD PHOTON STREAKS
+      const fov = 320;
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        const prevZ = s.z;
+        s.z -= variant === "hero" ? 5.2 : 3.2;
+        if (s.z <= 12) {
+          s.z = 1000;
+          continue;
         }
 
-        // Soft bokeh / depth-of-field halo
-        const radius = n.z * (variant === "hero" ? 2.6 : 2.1);
-        const halo = ctx.createRadialGradient(px, py, 0, px, py, radius * 5.2);
-        halo.addColorStop(0, `${n.color}${isDark ? "66" : "44"}`);
-        halo.addColorStop(1, `${n.color}00`);
-        ctx.fillStyle = halo;
-        ctx.beginPath();
-        ctx.arc(px, py, radius * 5.2, 0, Math.PI * 2);
-        ctx.fill();
+        const k = fov / s.z;
+        const pk = fov / prevZ;
+        const sx = vx + s.x * k;
+        const sy = vy + s.y * k;
+        const px = vx + s.x * pk;
+        const py = vy + s.y * pk;
 
-        // Crisp core
-        ctx.fillStyle = n.color;
+        if (sx < -40 || sx > w + 40 || sy < -40 || sy > h + 40) continue;
+
+        const alpha = Math.min(1, (1 - s.z / 1000) * 0.9) * intensity;
         ctx.beginPath();
-        ctx.arc(px, py, radius, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(px, py);
+        ctx.lineTo(sx, sy);
+        ctx.strokeStyle = s.color;
+        ctx.globalAlpha = isDark ? alpha * 0.8 : alpha * 0.45;
+        ctx.lineWidth = Math.max(0.8, (1 - s.z / 1000) * 2.4);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
       }
 
       animId = requestAnimationFrame(render);
@@ -188,110 +207,30 @@ export default function CyberBackground({
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
       aria-hidden="true"
     >
-      {/* LAYER 1: Cyber-Architectural Orbital Space & Monoliths */}
-      <svg
-        viewBox="0 0 1440 900"
-        preserveAspectRatio="xMidYMid slice"
-        className={`absolute inset-0 h-full w-full ${
-          variant === "hero" ? "opacity-90" : "opacity-45"
-        }`}
-      >
-        <defs>
-          <linearGradient id="beamCyan" x1="0" y1="0" x2="0.4" y2="1">
-            <stop offset="0%" stopColor="#22D3EE" stopOpacity={isDark ? "0.18" : "0.1"} />
-            <stop offset="55%" stopColor="#0D9488" stopOpacity={isDark ? "0.06" : "0.03"} />
-            <stop offset="100%" stopColor="#02050B" stopOpacity="0" />
-          </linearGradient>
-          <linearGradient id="monolithRim" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#67E8F9" stopOpacity={isDark ? "0.42" : "0.22"} />
-            <stop offset="50%" stopColor="#0D9488" stopOpacity="0.06" />
-            <stop offset="100%" stopColor="#10B981" stopOpacity="0.2" />
-          </linearGradient>
-          <linearGradient id="orbitalArc" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#06B6D4" stopOpacity="0" />
-            <stop offset="50%" stopColor="#67E8F9" stopOpacity={isDark ? "0.35" : "0.2"} />
-            <stop offset="100%" stopColor="#10B981" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-
-        {/* Volumetric Studio Light Beams */}
-        <polygon points="180,0 440,0 760,900 320,900" fill="url(#beamCyan)" />
-        <polygon points="940,0 1160,0 1440,860 1120,900" fill="url(#beamCyan)" />
-
-        {/* Orbital Station Horizon Ring */}
-        <ellipse
-          cx="720"
-          cy="940"
-          rx="860"
-          ry="340"
-          fill="none"
-          stroke="url(#orbitalArc)"
-          strokeWidth="1.5"
-        />
-        <ellipse
-          cx="720"
-          cy="965"
-          rx="740"
-          ry="280"
-          fill="none"
-          stroke="url(#orbitalArc)"
-          strokeWidth="0.8"
-          strokeDasharray="6 10"
-        />
-
-        {/* Minimalist Cyber-Architectural Monolith Silhouettes with Moody Rim Lighting */}
-        <g opacity={isDark ? "0.65" : "0.24"}>
-          <polygon
-            points="65,900 135,340 215,375 215,900"
-            fill={isDark ? "#050B16" : "#CBD5E1"}
-            stroke="url(#monolithRim)"
-            strokeWidth="1.2"
-          />
-          <polygon
-            points="1220,900 1265,280 1375,320 1395,900"
-            fill={isDark ? "#050B16" : "#CBD5E1"}
-            stroke="url(#monolithRim)"
-            strokeWidth="1.2"
-          />
-          <polygon
-            points="1130,900 1155,490 1215,515 1215,900"
-            fill={isDark ? "#040912" : "#E2E8F0"}
-            stroke="url(#monolithRim)"
-            strokeWidth="0.9"
-          />
-        </g>
-      </svg>
-
-      {/* LAYER 2: Perspective Architectural Wireframe Floor Grid */}
+      {/* Floating 3D Refractive Glass Prism Shards */}
       <div
-        className={`absolute inset-x-[-20%] bottom-[-6%] h-[42vh] cyber-floor-grid ${
-          variant === "hero" ? "opacity-65" : "opacity-30"
-        }`}
-      />
-
-      {/* LAYER 3: Translucent Glassmorphism & Refracted Light Prisms */}
-      <div
-        className={`prism-refract animate-drift absolute top-[12%] right-[8%] h-44 w-44 rounded-3xl ${
-          variant === "hero" ? "opacity-70" : "opacity-25"
+        className={`prism-refract absolute top-[10%] right-[7%] h-44 w-44 rounded-3xl ${
+          variant === "hero" ? "opacity-75" : "opacity-30"
         }`}
       />
       <div
-        className={`prism-refract animate-drift absolute bottom-[16%] left-[5%] h-32 w-56 rounded-3xl ${
-          variant === "hero" ? "opacity-60" : "opacity-20"
+        className={`prism-refract absolute bottom-[14%] left-[5%] h-32 w-52 rounded-3xl ${
+          variant === "hero" ? "opacity-65" : "opacity-25"
         }`}
-        style={{ animationDelay: "3s" }}
+        style={{ animationDelay: "3.5s" }}
       />
 
-      {/* LAYER 4: Live 60FPS Neural & Data Spline Canvas */}
-      <canvas
-        ref={canvasRef}
-        className={`absolute inset-0 h-full w-full ${
-          variant === "hero" ? "opacity-95" : "opacity-60"
+      {/* Continuous 3D Optical-Illusion Canvas */}
+      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
+
+      {/* Readability Radial Vignette + Film Grain */}
+      <div
+        className={`absolute inset-0 ${
+          isDark
+            ? "bg-[radial-gradient(circle_at_center,transparent_25%,rgba(4,2,12,0.72)_100%)]"
+            : "bg-[radial-gradient(circle_at_center,transparent_35%,rgba(245,243,255,0.65)_100%)]"
         }`}
       />
-
-      {/* Subtle Coordinate Grid & Cinema Film Grain */}
-      <div className="absolute inset-0 spatial-grid opacity-50" />
       <div className="absolute inset-0 cinema-noise" />
     </div>
   );
