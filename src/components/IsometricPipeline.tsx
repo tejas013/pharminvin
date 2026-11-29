@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import {
   Cpu,
   Layers,
-  QrCode,
+  Lightbulb,
   Radio,
   ShieldCheck,
   Sparkles,
@@ -29,7 +29,7 @@ export default function IsometricPipeline({
   onNavigate,
 }: IsometricPipelineProps) {
   const [material, setMaterial] = useState<MaterialFinish>("titanium");
-  const [activeNode, setActiveNode] = useState<string>("iot");
+  const [activeNode, setActiveNode] = useState<string>("shelf");
 
   const cryoZone = zones[0];
   const isBreach = zones.some((z) => z.status === "breach");
@@ -47,23 +47,23 @@ export default function IsometricPipeline({
       id: "iot",
       title: "IoT Cryo-Vaults",
       metric: `${cryoZone?.currentTemp ?? 4.3}°C`,
-      sub: `${zones.length} thermal zones live`,
+      sub: `${zones.length} thermal chambers live`,
       target: "storage",
       x: 56,
       y: 126,
-      color: isBreach ? "#F43F5E" : "#06B6D4",
+      color: isBreach ? "#F43F5E" : "#22D3EE",
       icon: Thermometer,
     },
     {
-      id: "fefo",
-      title: "Neural FEFO Core",
-      metric: `${activeBatchCount} Batches`,
-      sub: "Auto-sorted by expiry",
-      target: "inventory",
+      id: "shelf",
+      title: "3D Smart-Shelf LED",
+      metric: `${activeBatchCount} Bins`,
+      sub: "Pick-to-Light drawer radar",
+      target: "shelf3d",
       x: 196,
       y: 74,
-      color: "#10B981",
-      icon: Cpu,
+      color: "#8B5CF6",
+      icon: Lightbulb,
     },
     {
       id: "supply",
@@ -73,19 +73,19 @@ export default function IsometricPipeline({
       target: "suppliers",
       x: 336,
       y: 126,
-      color: "#0D9488",
+      color: "#EC4899",
       icon: Truck,
     },
     {
-      id: "patient",
-      title: "Patient QR Care",
-      metric: "Verified Rx",
-      sub: "Adherence telemetry",
-      target: "patient",
+      id: "swap",
+      title: "B2B Swap & Shield",
+      metric: "GS1 Guard",
+      sub: "Expiry rescue & CDSCO lock",
+      target: "rescue",
       x: 196,
       y: 184,
-      color: "#818CF8",
-      icon: QrCode,
+      color: "#F59E0B",
+      icon: Cpu,
     },
   ];
 
@@ -94,42 +94,40 @@ export default function IsometricPipeline({
 
   return (
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-      {/* LEFT: Isometric 3D System Architecture Diagram */}
       <div className="glass-card p-5 xl:col-span-7 overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-teal-600 dark:text-cyan-300">
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-violet-600 dark:text-fuchsia-300">
               <Layers className="h-3.5 w-3.5" />
-              3D Isometric System Architecture
+              3D Isometric Pharmacy Architecture
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Click any isometric module to inspect live data flow or jump directly into its engine
+              Click any isometric module to inspect live telemetry or launch its engine
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 text-[10px] font-mono font-semibold text-teal-700 dark:text-cyan-300">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-500/35 bg-violet-500/15 px-2.5 py-1 text-[10px] font-mono font-semibold text-violet-700 dark:text-cyan-300">
             <Radio className="h-3 w-3 animate-pulse text-emerald-400" />
-            PIPELINE SYNC: 14ms
+            PIPELINE SYNC: 11ms
           </span>
         </div>
 
-        {/* True Isometric SVG Scene */}
-        <div className="relative rounded-xl border border-slate-200/70 dark:border-white/10 bg-gradient-to-b from-[#040915] via-[#071326] to-[#040812] p-3 overflow-hidden">
+        <div className="relative rounded-xl border border-slate-200/70 dark:border-white/10 bg-gradient-to-b from-[#070316] via-[#0E0726] to-[#05020F] p-3 overflow-hidden">
           <svg
             viewBox="0 0 490 265"
             className="w-full h-[235px] sm:h-[250px]"
             role="img"
-            aria-label="Pharminvin 3D Isometric System Diagram"
+            aria-label="Pharminvin 3D Isometric Architecture"
           >
             <defs>
-              <linearGradient id="isoTop" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#1E293B" stopOpacity="0.95" />
-                <stop offset="100%" stopColor="#0F172A" stopOpacity="0.95" />
+              <linearGradient id="isoTopV4" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#24144D" stopOpacity="0.95" />
+                <stop offset="100%" stopColor="#0E0822" stopOpacity="0.95" />
               </linearGradient>
-              <linearGradient id="isoBaseGrid" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#06B6D4" stopOpacity="0.22" />
-                <stop offset="100%" stopColor="#10B981" stopOpacity="0.06" />
+              <linearGradient id="isoGridV4" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#8B5CF6" stopOpacity="0.35" />
+                <stop offset="100%" stopColor="#EC4899" stopOpacity="0.15" />
               </linearGradient>
-              <filter id="neonGlow">
+              <filter id="neonGlowV4">
                 <feGaussianBlur stdDeviation="2.5" result="blur" />
                 <feMerge>
                   <feMergeNode in="blur" />
@@ -138,63 +136,39 @@ export default function IsometricPipeline({
               </filter>
             </defs>
 
-            {/* Isometric Floor Platform Slab */}
             <polygon
               points="245,24 468,132 245,242 22,132"
-              fill="rgba(6, 182, 212, 0.04)"
-              stroke="url(#isoBaseGrid)"
+              fill="rgba(139, 92, 246, 0.06)"
+              stroke="url(#isoGridV4)"
               strokeWidth="1.2"
             />
             <polygon
               points="245,42 435,132 245,224 55,132"
               fill="none"
-              stroke="rgba(148, 163, 184, 0.12)"
+              stroke="rgba(196, 181, 253, 0.16)"
               strokeDasharray="4 6"
             />
 
-            {/* Animated Fiber-Optic Isometric Data Pipelines */}
-            <g fill="none" strokeWidth="2" filter="url(#neonGlow)">
-              <path
-                id="pipe1"
-                d="M 106 142 L 245 92"
-                stroke="#06B6D4"
-                strokeOpacity="0.6"
-              />
-              <path
-                id="pipe2"
-                d="M 245 92 L 384 142"
-                stroke="#10B981"
-                strokeOpacity="0.6"
-              />
-              <path
-                id="pipe3"
-                d="M 384 142 L 245 200"
-                stroke="#0D9488"
-                strokeOpacity="0.6"
-              />
-              <path
-                id="pipe4"
-                d="M 245 200 L 106 142"
-                stroke="#818CF8"
-                strokeOpacity="0.55"
-              />
+            <g fill="none" strokeWidth="2" filter="url(#neonGlowV4)">
+              <path id="pipeA" d="M 106 142 L 245 92" stroke="#22D3EE" strokeOpacity="0.65" />
+              <path id="pipeB" d="M 245 92 L 384 142" stroke="#8B5CF6" strokeOpacity="0.7" />
+              <path id="pipeC" d="M 384 142 L 245 200" stroke="#EC4899" strokeOpacity="0.65" />
+              <path id="pipeD" d="M 245 200 L 106 142" stroke="#F59E0B" strokeOpacity="0.65" />
             </g>
 
-            {/* Traveling Glowing Data Packets */}
             {[
-              { path: "#pipe1", color: "#67E8F9", dur: "2.4s" },
-              { path: "#pipe2", color: "#34D399", dur: "2.8s" },
-              { path: "#pipe3", color: "#2DD4BF", dur: "2.6s" },
-              { path: "#pipe4", color: "#A5B4FC", dur: "3.1s" },
+              { path: "#pipeA", color: "#67E8F9", dur: "2.2s" },
+              { path: "#pipeB", color: "#C4B5FD", dur: "2.5s" },
+              { path: "#pipeC", color: "#F472B6", dur: "2.4s" },
+              { path: "#pipeD", color: "#FCD34D", dur: "2.8s" },
             ].map((pkt, idx) => (
-              <circle key={idx} r="3.2" fill={pkt.color} filter="url(#neonGlow)">
+              <circle key={idx} r="3.4" fill={pkt.color} filter="url(#neonGlowV4)">
                 <animateMotion dur={pkt.dur} repeatCount="indefinite">
                   <mpath href={pkt.path} />
                 </animateMotion>
               </circle>
             ))}
 
-            {/* 4 Isometric 3D Architectural Module Blocks */}
             {pipelineNodes.map((node) => {
               const selected = activeNode === node.id;
               return (
@@ -202,53 +176,42 @@ export default function IsometricPipeline({
                   key={node.id}
                   transform={`translate(${node.x}, ${node.y})`}
                   onClick={() => setActiveNode(node.id)}
-                  className="cursor-pointer group"
+                  className="cursor-pointer"
                 >
-                  {/* Drop Glow */}
                   <ellipse
                     cx="48"
                     cy="42"
                     rx="42"
                     ry="18"
                     fill={node.color}
-                    fillOpacity={selected ? "0.26" : "0.1"}
+                    fillOpacity={selected ? "0.3" : "0.12"}
                   />
-                  {/* Left Face */}
                   <polygon
                     points="4,18 48,38 48,54 4,34"
-                    fill="#081122"
+                    fill="#0D0620"
                     stroke={node.color}
                     strokeOpacity={selected ? "0.95" : "0.45"}
                     strokeWidth="1.2"
                   />
-                  {/* Right Face */}
                   <polygon
                     points="92,18 48,38 48,54 92,34"
-                    fill="#0D192F"
+                    fill="#160B33"
                     stroke={node.color}
                     strokeOpacity={selected ? "0.95" : "0.45"}
                     strokeWidth="1.2"
                   />
-                  {/* Top Isometric Deck */}
                   <polygon
                     points="48,-2 92,18 48,38 4,18"
-                    fill="url(#isoTop)"
+                    fill="url(#isoTopV4)"
                     stroke={node.color}
-                    strokeWidth={selected ? "1.8" : "1.1"}
+                    strokeWidth={selected ? "1.9" : "1.1"}
                   />
-                  {/* Floating Hologram Core */}
-                  <circle
-                    cx="48"
-                    cy="16"
-                    r="5.5"
-                    fill={node.color}
-                    filter="url(#neonGlow)"
-                  />
+                  <circle cx="48" cy="16" r="5.5" fill={node.color} filter="url(#neonGlowV4)" />
                   <text
                     x="48"
                     y="-10"
                     textAnchor="middle"
-                    fill="#F8FAFC"
+                    fill="#FAF5FF"
                     fontSize="9.5"
                     fontWeight="700"
                     fontFamily="Inter, system-ui, sans-serif"
@@ -271,8 +234,7 @@ export default function IsometricPipeline({
             })}
           </svg>
 
-          {/* Interactive Selected Pipeline Node Bar */}
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-slate-950/80 px-3.5 py-2 text-xs">
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#080417]/90 px-3.5 py-2 text-xs">
             <div className="flex items-center gap-2">
               <span
                 className="h-2.5 w-2.5 rounded-full"
@@ -283,7 +245,7 @@ export default function IsometricPipeline({
             </div>
             <button
               onClick={() => onNavigate(selectedDetail.target)}
-              className="font-semibold text-cyan-400 hover:text-cyan-300 transition"
+              className="font-semibold text-fuchsia-400 hover:text-fuchsia-300 transition"
             >
               Launch Module →
             </button>
@@ -291,51 +253,47 @@ export default function IsometricPipeline({
         </div>
       </div>
 
-      {/* RIGHT: 3D Floating Studio Hardware Mockup + Material Swatch Studio */}
+      {/* RIGHT: 3D Floating Cryo-Pod Hardware Showcase + Material Swatches */}
       <div className={`${materialClasses[material]} p-5 xl:col-span-5 flex flex-col justify-between`}>
         <div>
           <div className="flex items-center justify-between gap-2 mb-3">
             <div>
-              <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-teal-600 dark:text-cyan-300">
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-violet-600 dark:text-fuchsia-300">
                 <Sparkles className="h-3.5 w-3.5" />
                 3D Cryo-Pod Hardware Twin
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Sculptural IoT Edge Sensor · Live Studio Finish Selector
+                Sculptural IoT Edge Sensor · Live Material Finish Selector
               </p>
             </div>
             <ShieldCheck className="h-5 w-5 text-emerald-400" />
           </div>
 
-          {/* 3D Floating Hardware Monolith Device */}
           <div className="relative my-4 flex items-center justify-center py-4">
             <div
               className={`absolute h-36 w-36 rounded-full blur-3xl ${
-                isBreach ? "bg-rose-500/35" : "bg-cyan-500/30"
+                isBreach ? "bg-rose-500/40" : "bg-fuchsia-500/35"
               }`}
             />
-
             <div
-              className="relative w-full max-w-[290px] rounded-[26px] border border-white/25 bg-gradient-to-br from-slate-800/90 via-slate-950/95 to-slate-900/95 p-4 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.9),inset_0_1px_1px_rgba(255,255,255,0.45)] animate-float"
+              className="relative w-full max-w-[290px] rounded-[26px] border border-white/25 bg-gradient-to-br from-[#1C103A]/95 via-[#090518]/95 to-[#13092B]/95 p-4 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.9),inset_0_1px_1px_rgba(255,255,255,0.45)] animate-float"
               style={{
                 transform: "perspective(900px) rotateY(-10deg) rotateX(6deg)",
               }}
             >
-              {/* Brushed Metallic Top Rim Light */}
               <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
-                <span className="inline-flex items-center gap-1.5 text-cyan-300">
+                <span className="inline-flex items-center gap-1.5 text-fuchsia-300">
                   <span
                     className={`h-2 w-2 rounded-full ${
                       isBreach ? "bg-rose-500 animate-ping" : "bg-emerald-400"
                     }`}
                   />
-                  PHV-NODE-01
+                  PHV-CRYO-01
                 </span>
                 <span>WHO GDP · BLE 5.3</span>
               </div>
 
-              {/* Translucent OLED Hardware Display */}
-              <div className="mt-3 rounded-2xl border border-cyan-400/25 bg-[#030916]/90 p-3.5 shadow-inner">
+              <div className="mt-3 rounded-2xl border border-violet-400/30 bg-[#050210]/90 p-3.5 shadow-inner">
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="text-[10px] uppercase tracking-wider text-slate-400">
@@ -357,7 +315,6 @@ export default function IsometricPipeline({
                   </div>
                 </div>
 
-                {/* Live Mini Optical Waveform */}
                 <div className="mt-3 flex items-end gap-1 h-7">
                   {[35, 48, 42, 60, 52, 74, 65, 82, 58, 70, 62, 78].map(
                     (v, i) => (
@@ -367,7 +324,7 @@ export default function IsometricPipeline({
                         className={`flex-1 rounded-full ${
                           isBreach
                             ? "bg-gradient-to-t from-rose-600 to-amber-400"
-                            : "bg-gradient-to-t from-teal-500 to-cyan-300"
+                            : "bg-gradient-to-t from-violet-500 via-fuchsia-500 to-cyan-300"
                         }`}
                       />
                     )
@@ -375,28 +332,26 @@ export default function IsometricPipeline({
                 </div>
               </div>
 
-              {/* Hardware Spec Footer */}
               <div className="mt-3 flex items-center justify-between text-[10px] text-slate-400 font-mono">
                 <span>BATTERY 98%</span>
-                <span className="text-emerald-400">SEAL LOCKED</span>
+                <span className="text-emerald-400">VAULT SEALED</span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Interactive Material & Texture Swatch Selector */}
         <div className="pt-3 border-t border-slate-200/60 dark:border-white/10">
           <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
             <span>Chassis Material Swatch</span>
-            <span className="text-cyan-400 capitalize">{material}</span>
+            <span className="text-fuchsia-400 capitalize">{material}</span>
           </div>
           <div className="grid grid-cols-4 gap-2">
             {(
               [
-                { id: "obsidian", label: "Obsidian", swatch: "from-slate-900 to-slate-800" },
-                { id: "titanium", label: "Titanium", swatch: "from-slate-400 via-slate-600 to-slate-800" },
-                { id: "carbon", label: "Carbon", swatch: "from-zinc-900 via-slate-800 to-cyan-950" },
-                { id: "chrome", label: "Chrome", swatch: "from-cyan-200 via-slate-300 to-indigo-300" },
+                { id: "obsidian", label: "Obsidian", swatch: "from-[#120926] to-[#05020D]" },
+                { id: "titanium", label: "Titanium", swatch: "from-violet-300 via-slate-600 to-slate-900" },
+                { id: "carbon", label: "Carbon", swatch: "from-zinc-900 via-violet-950 to-fuchsia-950" },
+                { id: "chrome", label: "Chrome", swatch: "from-fuchsia-200 via-violet-300 to-cyan-300" },
               ] as const
             ).map((s) => (
               <button
@@ -404,7 +359,7 @@ export default function IsometricPipeline({
                 onClick={() => setMaterial(s.id)}
                 className={`rounded-xl border p-1.5 text-center transition ${
                   material === s.id
-                    ? "border-cyan-400 bg-cyan-500/15"
+                    ? "border-fuchsia-400 bg-fuchsia-500/15"
                     : "border-slate-300/60 dark:border-white/10 hover:border-white/30"
                 }`}
               >
