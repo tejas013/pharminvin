@@ -1,5 +1,4 @@
 import {
-  DigitalPrescription,
   InventoryBatch,
   RestockOrder,
   StorageZone,
@@ -8,7 +7,6 @@ import {
 import {
   getInitialInventory,
   getInitialOrders,
-  getInitialPrescriptions,
   getInitialStorageZones,
   getInitialSuppliers,
 } from "./seedData";
@@ -18,22 +16,20 @@ interface ServerStore {
   storageZones: StorageZone[];
   suppliers: Supplier[];
   orders: RestockOrder[];
-  prescriptions: DigitalPrescription[];
 }
 
 const globalForStore = globalThis as unknown as {
-  __pharminvinStore?: ServerStore;
+  __pharminvinStoreV4?: ServerStore;
 };
 
 export function getServerStore(): ServerStore {
-  if (!globalForStore.__pharminvinStore) {
-    globalForStore.__pharminvinStore = {
+  if (!globalForStore.__pharminvinStoreV4) {
+    globalForStore.__pharminvinStoreV4 = {
       inventory: getInitialInventory(),
       storageZones: getInitialStorageZones(),
       suppliers: getInitialSuppliers(),
       orders: getInitialOrders(),
-      prescriptions: getInitialPrescriptions(),
     };
   }
-  return globalForStore.__pharminvinStore;
+  return globalForStore.__pharminvinStoreV4;
 }
